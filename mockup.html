@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>smoney — Stadtsparkasse Düsseldorf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Sparkassen-Brand */
+    --sparkassen-red: #FF0000;
+    --sparkassen-red-dark: #CC0000;
+
+    /* Trade-Republic-style neutrals */
+    --bg: #FAFAFA;
+    --surface: #FFFFFF;
+    --ink: #0E0E0E;
+    --ink-2: #1A1A1A;
+    --text: #161616;
+    --text-2: #6E6E73;
+    --text-3: #A1A1A6;
+    --line: #EFEFEF;
+    --line-2: #E5E5E5;
+
+    --pos: #00A862;
+    --neg: #FF3B30;
+    --warn: #FF9500;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    min-height: 100vh;
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  .stage { max-width: 1480px; margin: 0 auto; padding: 56px 40px 80px; }
+  .header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 28px; margin-bottom: 56px;
+    gap: 40px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand-mark {
+    width: 44px; height: 44px;
+    background: var(--sparkassen-red); color: white;
+    border-radius: 10px;
+    display: grid; place-items: center;
+    font-weight: 700; font-size: 22px; letter-spacing: -0.04em;
+  }
+  .brand-name {
+    font-size: 32px; line-height: 1; font-weight: 700;
+    letter-spacing: -0.04em; color: var(--ink);
+  }
+  .brand-name span { color: var(--sparkassen-red); }
+  .brand-sub { font-size: 11px; color: var(--text-2); margin-top: 4px; }
+  .tagline {
+    font-size: 14px; color: var(--text-2);
+    max-width: 340px; text-align: right; line-height: 1.5;
+  }
+  .meta {
+    display: flex; gap: 28px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--text-3);
+    margin-top: 14px;
+  }
+  .meta b { color: var(--ink); font-weight: 500; }
+
+  .section-row {
+    display: grid; grid-template-columns: 60px 1fr auto;
+    align-items: end; gap: 24px;
+    margin: 80px 0 36px; padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .section-row:first-of-type { margin-top: 0; }
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--sparkassen-red);
+    letter-spacing: 0.1em; font-weight: 500;
+  }
+  .section-title {
+    font-size: 28px; line-height: 1; letter-spacing: -0.03em;
+    font-weight: 700; color: var(--ink);
+  }
+  .section-title span { color: var(--text-3); font-weight: 400; }
+  .section-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em;
+    color: var(--text-2); padding: 6px 12px;
+    border: 1px solid var(--line-2); border-radius: 6px;
+  }
+
+  .screen-block {
+    display: grid; grid-template-columns: 380px 1fr;
+    gap: 64px; align-items: start;
+  }
+  .screen-block.flip { grid-template-columns: 1fr 380px; }
+
+  /* Phone frame */
+  .phone {
+    width: 380px; height: 780px;
+    background: #050505; border-radius: 44px; padding: 12px;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.04) inset,
+      0 24px 50px -16px rgba(0,0,0,0.22),
+      0 8px 20px -8px rgba(0,0,0,0.12);
+    position: relative;
+  }
+  .phone::before {
+    content: ''; position: absolute;
+    top: 24px; left: 50%; transform: translateX(-50%);
+    width: 100px; height: 28px;
+    background: #050505; border-radius: 18px; z-index: 5;
+  }
+  .screen {
+    width: 100%; height: 100%;
+    border-radius: 34px; overflow: hidden;
+    position: relative; display: flex; flex-direction: column;
+    background: var(--surface);
+  }
+
+  .status-bar {
+    height: 44px;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px 26px 0;
+    font-size: 14px; font-weight: 600;
+    flex-shrink: 0; color: var(--ink);
+  }
+
+  .app-bar {
+    padding: 28px 22px 0;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-shrink: 0;
+  }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--ink); color: white;
+    display: grid; place-items: center;
+    font-weight: 600; font-size: 13px;
+  }
+  .greet { font-size: 13px; color: var(--text-2); font-weight: 500; }
+  .greet b {
+    color: var(--ink); font-weight: 600; font-size: 14px;
+    display: block; margin-top: 1px;
+  }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: grid; place-items: center;
+    cursor: pointer; position: relative; color: var(--ink);
+  }
+  .icon-btn .dot {
+    position: absolute; top: 6px; right: 6px;
+    width: 7px; height: 7px;
+    background: var(--sparkassen-red);
+    border-radius: 50%;
+    border: 2px solid var(--surface);
+  }
+
+  .bottom-nav {
+    margin-top: auto; padding: 12px 16px 28px;
+    display: flex; justify-content: space-around; align-items: center;
+    background: var(--surface); border-top: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 4px; color: var(--text-3);
+    font-size: 10px; font-weight: 500; cursor: pointer;
+    padding: 6px 4px;
+  }
+  .nav-item.active { color: var(--ink); }
+  .nav-item.active .nav-icon { color: var(--sparkassen-red); }
+  .nav-icon { width: 22px; height: 22px; display: grid; place-items: center; }
+
+  /* SCREEN 1 */
+  .balance-block { padding: 24px 22px 18px; flex-shrink: 0; }
+  .balance-label { font-size: 12px; color: var(--text-2); margin-bottom: 8px; font-weight: 500; }
+  .balance-amount {
+    font-size: 44px; line-height: 1; letter-spacing: -0.04em;
+    font-weight: 700; color: var(--ink);
+    display: flex; align-items: baseline; gap: 4px;
+  }
+  .balance-amount .cents { font-size: 24px; color: var(--text-2); font-weight: 500; }
+  .balance-sub {
+    font-size: 13px; color: var(--text-2); margin-top: 8px;
+    display: flex; align-items: center; gap: 6px; font-weight: 500;
+  }
+  .balance-sub .pos { color: var(--pos); font-weight: 600; }
+
+  .mini-chart { margin: 18px 22px 0; height: 60px; position: relative; }
+  .chart-labels {
+    display: flex; justify-content: space-between; margin-top: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; color: var(--text-3); letter-spacing: 0.06em;
+  }
+
+  .quick-actions {
+    margin: 22px 22px 0;
+    display: grid; grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 8px; flex-shrink: 0;
+  }
+  .qa {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 6px; padding: 12px 6px;
+    background: var(--bg); border-radius: 12px; cursor: pointer;
+  }
+  .qa-icon {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--surface);
+    display: grid; place-items: center;
+    color: var(--ink); border: 1px solid var(--line);
+  }
+  .qa-label { font-size: 10px; font-weight: 500; color: var(--ink); }
+
+  .buddy-card {
+    margin: 18px 22px 0; padding: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--sparkassen-red);
+    border-radius: 12px;
+    display: flex; gap: 12px; align-items: center;
+  }
+  .buddy-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--pos); flex-shrink: 0; position: relative;
+  }
+  .buddy-dot::after {
+    content: ''; position: absolute; inset: -3px;
+    border-radius: 50%; border: 1.5px solid var(--pos);
+    animation: pulse 2s ease-out infinite; opacity: 0.6;
+  }
+  @keyframes pulse {
+    0% { transform: scale(0.8); opacity: 0.6; }
+    100% { transform: scale(2); opacity: 0; }
+  }
+  .buddy-text { flex: 1; }
+  .buddy-text b { display: block; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .buddy-text span {
+    font-size: 11px; color: var(--text-2);
+    margin-top: 2px; display: block;
+  }
+  .buddy-action { font-size: 12px; color: var(--sparkassen-red); font-weight: 600; }
+
+  .activity { margin: 24px 22px 12px; flex: 1; overflow: hidden; }
+  .activity-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 12px;
+  }
+  .activity-head h3 {
+    font-size: 13px; font-weight: 600; color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .activity-head a { font-size: 12px; color: var(--text-2); font-weight: 500; text-decoration: none; }
+  .tx {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 0; border-top: 1px solid var(--line);
+  }
+  .tx:last-child { border-bottom: 1px solid var(--line); }
+  .tx-icon {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--bg);
+    display: grid; place-items: center; flex-shrink: 0;
+    font-size: 13px; font-weight: 600; color: var(--text);
+  }
+  .tx-info { flex: 1; min-width: 0; }
+  .tx-name {
+    font-size: 14px; font-weight: 600; color: var(--ink);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    letter-spacing: -0.01em;
+  }
+  .tx-cat { font-size: 11px; color: var(--text-2); margin-top: 2px; }
+  .tx-amt {
+    font-size: 14px; font-weight: 600; color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .tx-amt.pos { color: var(--pos); }
+
+  /* SCREEN 2 */
+  .goals-header { padding: 28px 22px 0; flex-shrink: 0; }
+  .header-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 24px;
+  }
+  .icon-btn-back, .icon-btn-add {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer; color: var(--ink);
+  }
+  .icon-btn-back { margin-left: -8px; }
+  .icon-btn-add { margin-right: -8px; }
+  .header-title {
+    font-size: 16px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em;
+  }
+  .total-block { margin-bottom: 12px; }
+  .total-label { font-size: 12px; color: var(--text-2); margin-bottom: 6px; font-weight: 500; }
+  .total-amount {
+    font-size: 38px; line-height: 1; letter-spacing: -0.04em;
+    font-weight: 700; color: var(--ink);
+    display: flex; align-items: baseline; gap: 8px;
+  }
+  .total-of { font-size: 16px; color: var(--text-3); font-weight: 500; }
+  .total-bar {
+    height: 4px; background: var(--line); border-radius: 99px;
+    margin-top: 16px; overflow: hidden;
+  }
+  .total-bar-fill {
+    height: 100%; background: var(--sparkassen-red);
+    width: 49%; border-radius: 99px;
+  }
+  .total-meta {
+    display: flex; justify-content: space-between; margin-top: 8px;
+    font-size: 11px; color: var(--text-2); font-weight: 500;
+  }
+
+  .goals-list { margin: 24px 22px 0; flex: 1; overflow: hidden; }
+  .goals-list-label {
+    font-size: 11px; font-weight: 600; color: var(--text-2);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 12px;
+  }
+  .goal-row {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 0; border-top: 1px solid var(--line); cursor: pointer;
+  }
+  .goal-row:last-child { border-bottom: 1px solid var(--line); }
+  .goal-icon {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--bg);
+    display: grid; place-items: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .goal-mid { flex: 1; min-width: 0; }
+  .goal-name {
+    font-size: 14px; font-weight: 600; color: var(--ink);
+    margin-bottom: 6px; letter-spacing: -0.01em;
+  }
+  .goal-bar {
+    height: 3px; background: var(--line); border-radius: 99px; overflow: hidden;
+  }
+  .goal-bar-fill { height: 100%; background: var(--ink); border-radius: 99px; }
+  .goal-bar-fill.red { background: var(--sparkassen-red); }
+  .goal-pct {
+    font-size: 11px; color: var(--text-2); margin-top: 6px;
+    display: flex; justify-content: space-between; font-weight: 500;
+  }
+  .goal-amt { text-align: right; flex-shrink: 0; }
+  .goal-amt-num {
+    font-size: 14px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em;
+  }
+  .goal-amt-of { font-size: 11px; color: var(--text-3); margin-top: 2px; font-weight: 500; }
+
+  /* SCREEN 3 */
+  .budget-display { padding: 24px 22px 14px; flex-shrink: 0; }
+  .budget-label { font-size: 12px; color: var(--text-2); margin-bottom: 8px; font-weight: 500; }
+  .budget-amount {
+    font-size: 44px; line-height: 1; letter-spacing: -0.04em;
+    font-weight: 700; color: var(--ink);
+    display: flex; align-items: baseline; gap: 4px;
+  }
+  .budget-amount .of { font-size: 18px; color: var(--text-3); font-weight: 500; margin-left: 4px; }
+  .budget-sub { font-size: 13px; color: var(--text-2); margin-top: 8px; font-weight: 500; }
+  .budget-sub b { color: var(--ink); font-weight: 600; }
+  .budget-progress {
+    margin: 16px 22px 0; height: 4px;
+    background: var(--line); border-radius: 99px; overflow: hidden;
+  }
+  .budget-progress-fill { height: 100%; background: var(--ink); width: 64%; border-radius: 99px; }
+  .budget-meta {
+    display: flex; justify-content: space-between; margin: 8px 22px 0;
+    font-size: 11px; color: var(--text-2); font-weight: 500;
+  }
+
+  .tabs {
+    margin: 22px 22px 0; display: flex; gap: 24px;
+    border-bottom: 1px solid var(--line); flex-shrink: 0;
+  }
+  .tab {
+    padding: 8px 0 12px; font-size: 13px; font-weight: 600;
+    color: var(--text-3); cursor: pointer;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .tab.active { color: var(--ink); border-bottom-color: var(--ink); }
+
+  .cat-list { margin: 14px 22px 0; flex: 1; overflow: hidden; }
+  .cat-row {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 0; border-top: 1px solid var(--line); cursor: pointer;
+  }
+  .cat-row:last-child { border-bottom: 1px solid var(--line); }
+  .cat-icon {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--bg);
+    display: grid; place-items: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .cat-mid { flex: 1; min-width: 0; }
+  .cat-row1 { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .cat-name {
+    font-size: 14px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em;
+  }
+  .cat-amount {
+    font-size: 13px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em;
+  }
+  .cat-amount span { color: var(--text-3); font-weight: 500; }
+  .cat-bar {
+    height: 3px; background: var(--line); border-radius: 99px; overflow: hidden;
+  }
+  .cat-bar-fill { height: 100%; border-radius: 99px; }
+  .cat-bar-fill.red { background: var(--sparkassen-red); }
+  .cat-bar-fill.dark { background: var(--ink); }
+  .cat-warn { font-size: 11px; color: var(--sparkassen-red); margin-top: 6px; font-weight: 600; }
+  .cat-pct { font-size: 11px; color: var(--text-2); margin-top: 6px; font-weight: 500; }
+
+  /* SCREEN 4 */
+  .transfer-head {
+    padding: 28px 22px 0; flex-shrink: 0;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .transfer-title { font-size: 16px; font-weight: 600; color: var(--ink); }
+
+  .amount-input-block { padding: 50px 22px 30px; text-align: center; flex-shrink: 0; }
+  .amount-input-label {
+    font-size: 12px; color: var(--text-2); margin-bottom: 12px; font-weight: 500;
+    letter-spacing: 0.06em;
+  }
+  .amount-input {
+    font-size: 64px; line-height: 1; letter-spacing: -0.05em;
+    font-weight: 700; color: var(--ink);
+    display: inline-flex; align-items: baseline; gap: 4px;
+  }
+  .amount-input .cents-large {
+    font-size: 32px; color: var(--text-3); font-weight: 500; margin-left: 2px;
+  }
+  .amount-cursor {
+    display: inline-block; width: 2px; height: 56px;
+    background: var(--sparkassen-red); margin-left: 4px;
+    animation: blink 1s infinite; transform: translateY(8px);
+  }
+  @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+
+  .recipient-block, .purpose-block, .split-block {
+    margin: 0 22px; border-bottom: 1px solid var(--line);
+  }
+  .recipient-block { border-top: 1px solid var(--line); padding: 14px 0; display: flex; align-items: center; gap: 12px; }
+  .purpose-block { padding: 14px 0; display: flex; align-items: center; gap: 12px; }
+  .split-block { padding: 14px 0; }
+  .rec-label {
+    font-size: 12px; color: var(--text-2); font-weight: 500;
+    width: 60px; flex-shrink: 0;
+  }
+  .rec-info {
+    flex: 1; display: flex; align-items: center; gap: 10px;
+  }
+  .rec-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--ink); color: white;
+    display: grid; place-items: center;
+    font-weight: 600; font-size: 12px; flex-shrink: 0;
+  }
+  .rec-info b { display: block; font-size: 14px; color: var(--ink); font-weight: 600; }
+  .rec-info span {
+    font-size: 11px; color: var(--text-2); margin-top: 1px;
+    display: block; font-family: 'JetBrains Mono', monospace;
+  }
+  .rec-arrow { color: var(--text-3); }
+  .purpose-text { flex: 1; font-size: 14px; color: var(--ink); font-weight: 500; }
+
+  .split-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+  }
+  .toggle {
+    width: 40px; height: 24px;
+    background: var(--sparkassen-red);
+    border-radius: 99px; position: relative; cursor: pointer;
+  }
+  .toggle::after {
+    content: ''; position: absolute;
+    top: 2px; right: 2px;
+    width: 20px; height: 20px;
+    background: white; border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  .split-people { display: flex; gap: 8px; flex-wrap: wrap; }
+  .split-chip {
+    display: flex; align-items: center; gap: 6px;
+    padding: 4px 10px 4px 4px;
+    background: var(--bg); border-radius: 99px;
+    font-size: 12px; font-weight: 500;
+  }
+  .chip-av {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--ink); color: white;
+    display: grid; place-items: center;
+    font-size: 10px; font-weight: 600;
+  }
+  .split-amt {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-2); font-size: 11px; font-weight: 500;
+  }
+
+  .send-btn {
+    margin: auto 22px 16px; padding: 16px;
+    background: var(--sparkassen-red); color: white;
+    border-radius: 99px; text-align: center;
+    font-weight: 600; font-size: 15px; cursor: pointer;
+    letter-spacing: -0.01em;
+  }
+
+  /* Side notes */
+  .notes { padding-top: 8px; }
+  .note-block { margin-bottom: 36px; }
+  .note-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--sparkassen-red);
+    letter-spacing: 0.1em; margin-bottom: 8px; font-weight: 500;
+  }
+  .note-h {
+    font-size: 22px; font-weight: 700; line-height: 1.2;
+    letter-spacing: -0.02em; margin-bottom: 12px; color: var(--ink);
+  }
+  .note-h span { color: var(--sparkassen-red); }
+  .note-p {
+    font-size: 14px; line-height: 1.55; color: var(--text);
+    max-width: 460px;
+  }
+  .note-p b { color: var(--ink); font-weight: 600; }
+
+  .feature-list { margin-top: 14px; display: grid; gap: 10px; }
+  .feature-list li {
+    list-style: none;
+    display: grid; grid-template-columns: 20px 1fr; gap: 12px;
+    font-size: 13px; line-height: 1.5; color: var(--text);
+  }
+  .feature-list li::before {
+    content: ''; width: 6px; height: 6px;
+    background: var(--sparkassen-red); border-radius: 50%; margin-top: 7px;
+  }
+  .feature-list li b { font-weight: 600; color: var(--ink); }
+
+  .swatch-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .swatch {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 12px 6px 6px;
+    border: 1px solid var(--line-2); border-radius: 99px;
+    font-size: 11px; font-family: 'JetBrains Mono', monospace;
+    color: var(--ink); background: var(--surface);
+  }
+  .swatch .dot { width: 16px; height: 16px; border-radius: 50%; }
+
+  .quote {
+    border-left: 2px solid var(--sparkassen-red);
+    padding: 4px 0 4px 16px;
+    font-style: italic; font-size: 15px; line-height: 1.5;
+    color: var(--text); max-width: 460px; margin-top: 8px;
+  }
+
+  .footer-strip {
+    margin-top: 80px; padding-top: 28px;
+    border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 16px;
+  }
+  .footer-strip .l { font-size: 14px; color: var(--text-2); font-weight: 500; }
+  .footer-strip .l b { color: var(--ink); font-weight: 600; }
+  .footer-strip .r {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    color: var(--text-3); text-transform: uppercase; letter-spacing: 0.16em;
+  }
+
+  @media (max-width: 1100px) {
+    .screen-block, .screen-block.flip {
+      grid-template-columns: 1fr; justify-items: center;
+    }
+    .notes { max-width: 460px; }
+    .header { flex-direction: column; align-items: flex-start; }
+    .tagline { text-align: left; }
+  }
+  @media (max-width: 480px) {
+    .stage { padding: 32px 20px; }
+    .phone { width: 340px; height: 700px; transform: scale(0.95); transform-origin: top center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <div class="header">
+    <div>
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <div>
+          <div class="brand-name">smoney<span>.</span></div>
+          <div class="brand-sub">powered by Stadtsparkasse Düsseldorf</div>
+        </div>
+      </div>
+      <div class="meta">
+        <div><b>Projekt</b> · HSW Woche 1–2</div>
+        <div><b>Zielgruppe</b> · GenZ 18–25</div>
+        <div><b>Style</b> · Reduziert · Premium</div>
+      </div>
+    </div>
+    <div class="tagline">Vier Screens. Eine Bank, die du in der Tasche trägst — ohne Banken-Muff.</div>
+  </div>
+
+  <!-- SCREEN 1 -->
+  <div class="section-row">
+    <div class="section-num">01 / 04</div>
+    <div class="section-title">Home <span>· Dashboard</span></div>
+    <div class="section-tag">Übersicht · Buddy-Live · Quick Actions</div>
+  </div>
+
+  <div class="screen-block">
+    <div class="phone">
+      <div class="screen">
+        <div class="status-bar">
+          <span>9:41</span>
+          <span style="display:flex; gap:5px; align-items:center;">
+            <svg width="16" height="11" viewBox="0 0 16 11"><path fill="currentColor" d="M1 7h2v3H1zM5 5h2v5H5zM9 3h2v7H9zM13 1h2v9h-2z"/></svg>
+            <svg width="22" height="11" viewBox="0 0 22 11"><rect x="0.5" y="0.5" width="18" height="10" rx="2" stroke="currentColor" fill="none"/><rect x="2" y="2" width="14" height="7" rx="1" fill="currentColor"/><rect x="19.5" y="3.5" width="1.5" height="4" fill="currentColor"/></svg>
+          </span>
+        </div>
+
+        <div class="app-bar">
+          <div style="display:flex;gap:10px;align-items:center;">
+            <div class="avatar">L</div>
+            <div class="greet">Moin <b>Lina</b></div>
+          </div>
+          <div class="icon-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22a2 2 0 002-2H10a2 2 0 002 2zM18 16v-5a6 6 0 00-4-5.65V5a2 2 0 00-4 0v.35A6 6 0 006 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+            <span class="dot"></span>
+          </div>
+        </div>
+
+        <div class="balance-block">
+          <div class="balance-label">Verfügbar · Hauptkonto</div>
+          <div class="balance-amount">
+            <span>2.847</span><span class="cents">,63 €</span>
+          </div>
+          <div class="balance-sub">
+            <span class="pos">↑ 312,40 €</span>
+            <span>diese Woche</span>
+          </div>
+        </div>
+
+        <div class="mini-chart">
+          <svg width="100%" height="60" viewBox="0 0 336 60" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FF0000" stop-opacity="0.12"/>
+                <stop offset="100%" stop-color="#FF0000" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0,45 L30,42 L60,38 L90,40 L120,32 L150,35 L180,28 L210,30 L240,22 L270,24 L300,18 L336,12 L336,60 L0,60 Z" fill="url(#chartGrad)"/>
+            <path d="M0,45 L30,42 L60,38 L90,40 L120,32 L150,35 L180,28 L210,30 L240,22 L270,24 L300,18 L336,12" fill="none" stroke="#FF0000" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+            <circle cx="336" cy="12" r="3" fill="#FF0000"/>
+          </svg>
+          <div class="chart-labels">
+            <span>1W</span><span>1M</span><span>3M</span><span>6M</span><span>1J</span><span>MAX</span>
+          </div>
+        </div>
+
+        <div class="quick-actions">
+          <div class="qa">
+            <div class="qa-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </div>
+            <div class="qa-label">Senden</div>
+          </div>
+          <div class="qa">
+            <div class="qa-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+            </div>
+            <div class="qa-label">Anfordern</div>
+          </div>
+          <div class="qa">
+            <div class="qa-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            <div class="qa-label">Sparziel</div>
+          </div>
+          <div class="qa">
+            <div class="qa-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
+            </div>
+            <div class="qa-label">Mehr</div>
+          </div>
+        </div>
+
+        <div class="buddy-card">
+          <div class="buddy-dot"></div>
+          <div class="buddy-text">
+            <b>Mara · live im Hub</b>
+            <span>Berliner Allee · Termin in 2 Min frei</span>
+          </div>
+          <div class="buddy-action">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+        </div>
+
+        <div class="activity">
+          <div class="activity-head">
+            <h3>Heute</h3>
+            <a href="#">Alle anzeigen</a>
+          </div>
+          <div class="tx">
+            <div class="tx-icon">BH</div>
+            <div class="tx-info">
+              <div class="tx-name">Bäcker Hinkel · Kö</div>
+              <div class="tx-cat">Essen & Trinken</div>
+            </div>
+            <div class="tx-amt">−4,80 €</div>
+          </div>
+          <div class="tx">
+            <div class="tx-icon">RB</div>
+            <div class="tx-info">
+              <div class="tx-name">Rheinbahn Monatsticket</div>
+              <div class="tx-cat">Mobilität</div>
+            </div>
+            <div class="tx-amt">−39,90 €</div>
+          </div>
+          <div class="tx">
+            <div class="tx-icon">TS</div>
+            <div class="tx-info">
+              <div class="tx-name">Tim Schäfer</div>
+              <div class="tx-cat">Pizza Freitag</div>
+            </div>
+            <div class="tx-amt pos">+12,50 €</div>
+          </div>
+        </div>
+
+        <div class="bottom-nav">
+          <div class="nav-item active">
+            <div class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+            </div>
+            Home
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            Sparen
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5h18v14H3z"/><path d="M3 10h18"/></svg>
+            </div>
+            Budget
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+            </div>
+            Buddy
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="notes">
+      <div class="note-block">
+        <div class="note-num">SCREEN 01 · DESIGN-LOGIK</div>
+        <div class="note-h">Trade-Republic-Klarheit, <span>Sparkassen-Vertrauen</span>.</div>
+        <div class="note-p">
+          Großzügige Whitespace-Komposition mit reduzierter Farbpalette: Schwarz, Weiß, Grau —
+          und <b>Sparkassen-Rot</b> als gezielter Akzent für Aktionen, Markenmomente und Live-Daten.
+          Keine bunten Cards, keine Spielereien. Die Zahl steht im Mittelpunkt.
+        </div>
+      </div>
+      <div class="note-block">
+        <div class="note-num">KOMPONENTEN</div>
+        <ul class="feature-list">
+          <li><b>Balance-Block</b> · Kein Hero-Banner, sondern Whitespace + große Typo. Trade-Republic-Prinzip.</li>
+          <li><b>Mini-Sparline</b> · Subtiler Verlauf in Sparkassen-Rot — mit Zeitraum-Skala.</li>
+          <li><b>Quick-Actions</b> · Vier dezente Pills mit Icon + Label, nicht aufdringlich.</li>
+          <li><b>Buddy-Card</b> · Sparkassen-roter Akzent links, grüner Live-Punkt — die Brücke zum Hub an der Berliner Allee.</li>
+          <li><b>Heute-Liste</b> · Initials statt Emoji-Icons. Erwachsen, nicht kindisch.</li>
+        </ul>
+      </div>
+      <div class="note-block">
+        <div class="note-num">FARBPALETTE</div>
+        <div class="swatch-row">
+          <div class="swatch"><div class="dot" style="background:#FF0000;"></div>Sparkassen Rot · #FF0000</div>
+          <div class="swatch"><div class="dot" style="background:#0E0E0E;"></div>Ink · #0E0E0E</div>
+          <div class="swatch"><div class="dot" style="background:#FAFAFA;border:1px solid #ddd"></div>BG · #FAFAFA</div>
+          <div class="swatch"><div class="dot" style="background:#00A862;"></div>Positive · #00A862</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 2 -->
+  <div class="section-row">
+    <div class="section-num">02 / 04</div>
+    <div class="section-title">Sparziele <span>· anschauen & bearbeiten</span></div>
+    <div class="section-tag">Goals · Fortschritt · Auto-Sparen</div>
+  </div>
+
+  <div class="screen-block flip">
+    <div class="notes">
+      <div class="note-block">
+        <div class="note-num">SCREEN 02 · DESIGN-LOGIK</div>
+        <div class="note-h">Sparen ist <span>kein Spiel</span> — es ist Fortschritt.</div>
+        <div class="note-p">
+          Anders als bei verspielten GenZ-Apps zeigt smoney Sparziele <b>nüchtern, klar und seriös</b>.
+          Die Liste folgt dem Trade-Republic-Prinzip: Linien statt Cards, Zahlen rechts, Fortschritts-Bar
+          dünn und präzise. Der rote Bar markiert das Ziel mit der nächsten Deadline.
+        </div>
+      </div>
+      <div class="note-block">
+        <div class="note-num">KOMPONENTEN</div>
+        <ul class="feature-list">
+          <li><b>Total-Block</b> · Gesamtsumme als Hero-Zahl mit Soll-Vergleich + Sparkassen-roter Progress-Bar.</li>
+          <li><b>Goal-Liste</b> · Ein Ziel = eine Zeile. Icon, Name, dünne Bar, Betrag rechts.</li>
+          <li><b>Featured Goal</b> · Roter Progress-Bar markiert das Ziel mit nächstgelegener Frist.</li>
+          <li><b>Tap-to-edit</b> · Jede Zeile öffnet Detail-Sheet zum Anpassen oder Auto-Sparrate-setzen.</li>
+          <li><b>+ Icon im Header</b> · Niedrige Hürde zum Anlegen — kein extra Modal-Schritt.</li>
+        </ul>
+      </div>
+      <div class="note-block">
+        <div class="note-num">USER STORY</div>
+        <div class="quote">
+          „Als 20-jährige Studentin aus Düsseldorf möchte ich meine Sparziele auf einen Blick sehen,
+          damit ich motiviert bleibe und genau weiß, ob ich meinen Mallorca-Trip im Juli wirklich
+          schaffe."
+        </div>
+      </div>
+    </div>
+
+    <div class="phone">
+      <div class="screen">
+        <div class="status-bar">
+          <span>9:42</span>
+          <span style="display:flex; gap:5px; align-items:center;">
+            <svg width="16" height="11" viewBox="0 0 16 11"><path fill="currentColor" d="M1 7h2v3H1zM5 5h2v5H5zM9 3h2v7H9zM13 1h2v9h-2z"/></svg>
+            <svg width="22" height="11" viewBox="0 0 22 11"><rect x="0.5" y="0.5" width="18" height="10" rx="2" stroke="currentColor" fill="none"/><rect x="2" y="2" width="14" height="7" rx="1" fill="currentColor"/><rect x="19.5" y="3.5" width="1.5" height="4" fill="currentColor"/></svg>
+          </span>
+        </div>
+
+        <div class="goals-header">
+          <div class="header-row">
+            <div class="icon-btn-back">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            </div>
+            <div class="header-title">Sparziele</div>
+            <div class="icon-btn-add">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            </div>
+          </div>
+
+          <div class="total-block">
+            <div class="total-label">Gesamt gespart</div>
+            <div class="total-amount">
+              <span>1.240,00 €</span>
+              <span class="total-of">von 2.500 €</span>
+            </div>
+            <div class="total-bar"><div class="total-bar-fill"></div></div>
+            <div class="total-meta">
+              <span>49% erreicht</span>
+              <span>3 aktive Ziele</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="goals-list">
+          <div class="goals-list-label">Aktiv</div>
+
+          <div class="goal-row">
+            <div class="goal-icon">🏖️</div>
+            <div class="goal-mid">
+              <div class="goal-name">Mallorca mit den Mädels</div>
+              <div class="goal-bar"><div class="goal-bar-fill red" style="width:78%"></div></div>
+              <div class="goal-pct">
+                <span>78% · noch 8 Wochen</span>
+                <span>15. Juli</span>
+              </div>
+            </div>
+            <div class="goal-amt">
+              <div class="goal-amt-num">620 €</div>
+              <div class="goal-amt-of">/ 800 €</div>
+            </div>
+          </div>
+
+          <div class="goal-row">
+            <div class="goal-icon">💻</div>
+            <div class="goal-mid">
+              <div class="goal-name">Neuer MacBook</div>
+              <div class="goal-bar"><div class="goal-bar-fill" style="width:38%"></div></div>
+              <div class="goal-pct">
+                <span>38% · +25 €/Woche</span>
+                <span>Dez 2026</span>
+              </div>
+            </div>
+            <div class="goal-amt">
+              <div class="goal-amt-num">450 €</div>
+              <div class="goal-amt-of">/ 1.200 €</div>
+            </div>
+          </div>
+
+          <div class="goal-row">
+            <div class="goal-icon">🎟️</div>
+            <div class="goal-mid">
+              <div class="goal-name">Festival-Saison</div>
+              <div class="goal-bar"><div class="goal-bar-fill" style="width:34%"></div></div>
+              <div class="goal-pct">
+                <span>34% · +10 €/Woche</span>
+                <span>Mai 2026</span>
+              </div>
+            </div>
+            <div class="goal-amt">
+              <div class="goal-amt-num">170 €</div>
+              <div class="goal-amt-of">/ 500 €</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-nav">
+          <div class="nav-item">
+            <div class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+            </div>
+            Home
+          </div>
+          <div class="nav-item active">
+            <div class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            Sparen
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5h18v14H3z"/><path d="M3 10h18"/></svg>
+            </div>
+            Budget
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+            </div>
+            Buddy
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3 -->
+  <div class="section-row">
+    <div class="section-num">03 / 04</div>
+    <div class="section-title">Budget <span>· setzen & überwachen</span></div>
+    <div class="section-tag">Smart Budgeting · Live-Warnung · Kategorien</div>
+  </div>
+
+  <div class="screen-block">
+    <div class="phone">
+      <div class="screen">
+        <div class="status-bar">
+          <span>9:43</span>
+          <span style="display:flex; gap:5px; align-items:center;">
+            <svg width="16" height="11" viewBox="0 0 16 11"><path fill="currentColor" d="M1 7h2v3H1zM5 5h2v5H5zM9 3h2v7H9zM13 1h2v9h-2z"/></svg>
+            <svg width="22" height="11" viewBox="0 0 22 11"><rect x="0.5" y="0.5" width="18" height="10" rx="2" stroke="currentColor" fill="none"/><rect x="2" y="2" width="14" height="7" rx="1" fill="currentColor"/><rect x="19.5" y="3.5" width="1.5" height="4" fill="currentColor"/></svg>
+          </span>
+        </div>
+
+        <div class="goals-header">
+          <div class="header-row">
+            <div class="icon-btn-back">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            </div>
+            <div class="header-title">Budget · Oktober</div>
+            <div class="icon-btn-add">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="budget-display">
+          <div class="budget-label">Diesen Monat ausgegeben</div>
+          <div class="budget-amount">
+            <span>642 €</span>
+            <span class="of">/ 1.000 €</span>
+          </div>
+          <div class="budget-sub"><b>358 €</b> noch frei · Tag 18 von 31</div>
+        </div>
+
+        <div class="budget-progress"><div class="budget-progress-fill"></div></div>
+        <div class="budget-meta">
+          <span>64% verbraucht</span>
+          <span>Ø 21 €/Tag</span>
+        </div>
+
+        <div class="tabs">
+          <div class="tab active">Kategorien</div>
+          <div class="tab">Verlauf</div>
+          <div class="tab">Insights</div>
+        </div>
+
+        <div class="cat-list">
+          <div class="cat-row">
+            <div class="cat-icon">🍜</div>
+            <div class="cat-mid">
+              <div class="cat-row1">
+                <div class="cat-name">Essen & Trinken</div>
+                <div class="cat-amount">247 € <span>/ 300 €</span></div>
+              </div>
+              <div class="cat-bar"><div class="cat-bar-fill red" style="width:82%"></div></div>
+              <div class="cat-warn">82% — pass auf, 13 Tage noch</div>
+            </div>
+          </div>
+
+          <div class="cat-row">
+            <div class="cat-icon">🚊</div>
+            <div class="cat-mid">
+              <div class="cat-row1">
+                <div class="cat-name">Mobilität</div>
+                <div class="cat-amount">89 € <span>/ 150 €</span></div>
+              </div>
+              <div class="cat-bar"><div class="cat-bar-fill dark" style="width:59%"></div></div>
+              <div class="cat-pct">59% verbraucht</div>
+            </div>
+          </div>
+
+          <div class="cat-row">
+            <div class="cat-icon">🎬</div>
+            <div class="cat-mid">
+              <div class="cat-row1">
+                <div class="cat-name">Freizeit & Fun</div>
+                <div class="cat-amount">148 € <span>/ 250 €</span></div>
+              </div>
+              <div class="cat-bar"><div class="cat-bar-fill dark" style="width:59%"></div></div>
+              <div class="cat-pct">59% verbraucht</div>
+            </div>
+          </div>
+
+          <div class="cat-row">
+            <div class="cat-icon">🛍️</div>
+            <div class="cat-mid">
+              <div class="cat-row1">
+                <div class="cat-name">Shopping</div>
+                <div class="cat-amount">158 € <span>/ 300 €</span></div>
+              </div>
+              <div class="cat-bar"><div class="cat-bar-fill dark" style="width:53%"></div></div>
+              <div class="cat-pct">53% verbraucht</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-nav">
+          <div class="nav-item">
+            <div class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+            </div>
+            Home
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            Sparen
+          </div>
+          <div class="nav-item active">
+            <div class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18v14H3z"/><path d="M3 10h18"/></svg>
+            </div>
+            Budget
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+            </div>
+            Buddy
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="notes">
+      <div class="note-block">
+        <div class="note-num">SCREEN 03 · DESIGN-LOGIK</div>
+        <div class="note-h">Warnung kommt <span>vor</span> dem Schaden.</div>
+        <div class="note-p">
+          Der Hero-Block zeigt den Monatsstand <b>nüchtern, ohne dramatische Hintergründe</b> —
+          Trade Republic macht es genauso. Erst wenn eine Kategorie kritisch wird, kommt
+          Sparkassen-Rot ins Spiel: bei Bar, Warntext und Achtungs-Icon. Sonst bleibt alles ruhig.
+        </div>
+      </div>
+      <div class="note-block">
+        <div class="note-num">KOMPONENTEN</div>
+        <ul class="feature-list">
+          <li><b>Budget-Hero</b> · Reine Typografie, keine Card. Tag-X-von-31 als Kontext.</li>
+          <li><b>Tab-Navigation</b> · Kategorien · Verlauf · Insights — Trade-Republic-Tab-Pattern.</li>
+          <li><b>Kategorie-Liste</b> · Eine Zeile pro Kategorie, dünne Bar, Soll/Ist rechts.</li>
+          <li><b>Warn-Status</b> · Sparkassen-rote Bar + Warntext, sobald &gt; 80% verbraucht.</li>
+          <li><b>Insights-Tab</b> · KI-basierte Auswertungen wie „Du gibst Mittwochs am meisten aus".</li>
+        </ul>
+      </div>
+      <div class="note-block">
+        <div class="note-num">VERHALTEN</div>
+        <div class="note-p">
+          Push-Notification kommt nur, wenn etwas wirklich Aufmerksamkeit verdient: <b>„Heute schon
+          18 € für Essen — und die Woche fängt erst an."</b> Ton bleibt locker, nie mahnend.
+          Niemals „Sie haben Ihr Limit überschritten."
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 4 -->
+  <div class="section-row">
+    <div class="section-num">04 / 04</div>
+    <div class="section-title">Überweisung <span>· senden & splitten</span></div>
+    <div class="section-tag">Send · Split · 1-Tap</div>
+  </div>
+
+  <div class="screen-block flip">
+    <div class="notes">
+      <div class="note-block">
+        <div class="note-num">SCREEN 04 · DESIGN-LOGIK</div>
+        <div class="note-h">Geld senden in <span>3 Taps</span>. Splitten in 4.</div>
+        <div class="note-p">
+          Trade Republic zeigt: <b>Eine Zahl, zentriert, alles andere drumherum strukturiert</b>.
+          smoney macht es genauso. Der Betrag ist König — Empfänger, Verwendungszweck und
+          Splitten-Toggle sind klar getrennte Reihen darunter, jede mit derselben Höhe und Logik.
+        </div>
+      </div>
+      <div class="note-block">
+        <div class="note-num">KOMPONENTEN</div>
+        <ul class="feature-list">
+          <li><b>Hero-Amount</b> · Riesige zentrierte Zahl mit blinkendem Sparkassen-roten Cursor.</li>
+          <li><b>Recipient-Row</b> · Avatar + Name + IBAN-Kürzel. Tap zum Ändern.</li>
+          <li><b>Purpose-Row</b> · Verwendungszweck als eigene Zeile, gleicher Stil.</li>
+          <li><b>Split-Toggle</b> · Sparkassen-rot, zeigt direkt Avatare + Anteil pro Person.</li>
+          <li><b>Send-Button</b> · Pill-shaped, Sparkassen-rot, am unteren Bildschirmrand. Trade-Republic-Pattern.</li>
+        </ul>
+      </div>
+      <div class="note-block">
+        <div class="note-num">FEATURE-AUSBLICK</div>
+        <div class="note-p">
+          Im <b>Beta-Voter</b> entscheidet die Community über Erweiterungen: QR-Code-Pay im Hub,
+          smoney-Rewards beim Düsseldorfer Café, NFC-Tap-zwischen-Phones. „Always Beta" ist kein
+          Marketing — es ist ein Knopf in der App.
+        </div>
+      </div>
+    </div>
+
+    <div class="phone">
+      <div class="screen">
+        <div class="status-bar">
+          <span>9:44</span>
+          <span style="display:flex; gap:5px; align-items:center;">
+            <svg width="16" height="11" viewBox="0 0 16 11"><path fill="currentColor" d="M1 7h2v3H1zM5 5h2v5H5zM9 3h2v7H9zM13 1h2v9h-2z"/></svg>
+            <svg width="22" height="11" viewBox="0 0 22 11"><rect x="0.5" y="0.5" width="18" height="10" rx="2" stroke="currentColor" fill="none"/><rect x="2" y="2" width="14" height="7" rx="1" fill="currentColor"/><rect x="19.5" y="3.5" width="1.5" height="4" fill="currentColor"/></svg>
+          </span>
+        </div>
+
+        <div class="transfer-head">
+          <div class="icon-btn-back">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </div>
+          <div class="transfer-title">Geld senden</div>
+          <div class="icon-btn-add">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+          </div>
+        </div>
+
+        <div class="amount-input-block">
+          <div class="amount-input-label">BETRAG</div>
+          <div class="amount-input">
+            <span>48</span><span class="cents-large">,00 €</span><span class="amount-cursor"></span>
+          </div>
+        </div>
+
+        <div class="recipient-block">
+          <div class="rec-label">An</div>
+          <div class="rec-info">
+            <div class="rec-avatar">TS</div>
+            <div>
+              <b>Tim Schäfer</b>
+              <span>DE89 ···· 4421</span>
+            </div>
+          </div>
+          <div class="rec-arrow">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+        </div>
+
+        <div class="purpose-block">
+          <div class="rec-label">Zweck</div>
+          <div class="purpose-text">Pizza Freitag 🍕</div>
+          <div class="rec-arrow">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+        </div>
+
+        <div class="split-block">
+          <div class="split-head">
+            <span class="rec-label" style="width:auto;">Splitten</span>
+            <div class="toggle"></div>
+          </div>
+          <div class="split-people">
+            <div class="split-chip"><div class="chip-av">L</div>Lina<span class="split-amt">16 €</span></div>
+            <div class="split-chip"><div class="chip-av">T</div>Tim<span class="split-amt">16 €</span></div>
+            <div class="split-chip"><div class="chip-av">M</div>Mia<span class="split-amt">16 €</span></div>
+          </div>
+        </div>
+
+        <div class="send-btn">Jetzt senden · 48,00 €</div>
+
+        <div class="bottom-nav" style="border-top:none; padding-top:4px;">
+          <div class="nav-item">
+            <div class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+            </div>
+            Home
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            Sparen
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5h18v14H3z"/><path d="M3 10h18"/></svg>
+            </div>
+            Budget
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+            </div>
+            Buddy
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-strip">
+    <div class="l"><b>smoney</b> — powered by Stadtsparkasse Düsseldorf</div>
+    <div class="r">HSW · WOCHE 1–2 · DISCOVERY & IDEATION</div>
+  </div>
+
+</div>
+
+</body>
+</html>

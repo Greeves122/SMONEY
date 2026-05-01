@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>smoney — Stadtsparkasse Düsseldorf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #FF0000;
+  --bg: #FAFAFA;
+  --surface: #FFFFFF;
+  --ink: #0E0E0E;
+  --text-2: #6E6E73;
+  --text-3: #A1A1A6;
+  --line: #EFEFEF;
+  --line-2: #E5E5E5;
+  --pos: #00A862;
+  --neg: #FF3B30;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+html, body { height: 100%; font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); }
+
+/* =====================
+   APP SHELL
+   ===================== */
+.app {
+  width: 100%; height: 100vh; overflow: hidden;
+  background: var(--surface); position: relative;
+  display: flex; flex-direction: column;
+}
+
+/* Sidebar: hidden on mobile */
+.sidebar { display: none; }
+
+/* Content wrapper fills the app */
+.content-wrap {
+  flex: 1; position: relative; overflow: hidden;
+}
+
+/* Screens */
+.screen {
+  position: absolute; inset: 0;
+  display: none; flex-direction: column;
+  background: var(--surface); overflow-y: auto; overflow-x: hidden;
+}
+.screen.active { display: flex; }
+
+/* Status bar (phone, mobile only) */
+.status-bar {
+  height: 44px; display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 26px 0; font-size: 14px; font-weight: 600;
+  flex-shrink: 0; color: var(--ink);
+}
+
+/* =====================
+   COMPONENTS
+   ===================== */
+.app-bar {
+  padding: 14px 22px 0; display: flex; justify-content: space-between;
+  align-items: center; flex-shrink: 0;
+}
+.avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--ink); color: white;
+  display: grid; place-items: center; font-weight: 600; font-size: 13px;
+}
+.greet { font-size: 13px; color: var(--text-2); font-weight: 500; }
+.greet b { color: var(--ink); font-weight: 600; font-size: 14px; display: block; margin-top: 1px; }
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer; color: var(--ink); position: relative;
+}
+.icon-btn .dot {
+  position: absolute; top: 6px; right: 6px; width: 7px; height: 7px;
+  background: var(--red); border-radius: 50%; border: 2px solid var(--surface);
+}
+.screen-header {
+  padding: 14px 14px 0; display: flex; justify-content: space-between;
+  align-items: center; flex-shrink: 0;
+}
+.icon-btn-back, .icon-btn-add {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer; color: var(--ink);
+}
+.header-title { font-size: 16px; font-weight: 600; color: var(--ink); }
+.section-label { font-size: 12px; color: var(--text-2); margin-bottom: 6px; font-weight: 500; }
+
+/* Balance */
+.balance-block { padding: 18px 22px 10px; flex-shrink: 0; }
+.balance-amount {
+  font-size: 44px; line-height: 1; letter-spacing: -0.04em;
+  font-weight: 700; color: var(--ink); display: flex; align-items: baseline; gap: 2px;
+}
+.balance-amount .cents { font-size: 24px; color: var(--text-2); font-weight: 500; }
+.balance-sub {
+  font-size: 13px; color: var(--text-2); margin-top: 6px;
+  display: flex; align-items: center; gap: 6px; font-weight: 500;
+}
+.balance-sub .pos { color: var(--pos); font-weight: 600; }
+
+/* Chart */
+.mini-chart { margin: 12px 22px 0; height: 60px; }
+.chart-labels {
+  display: flex; justify-content: space-between; margin-top: 4px;
+  font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--text-3); letter-spacing: 0.06em;
+}
+.chart-labels span { cursor: pointer; padding: 2px 4px; border-radius: 4px; }
+.chart-labels span.active { color: var(--red); font-weight: 600; }
+
+/* Quick actions */
+.quick-actions {
+  margin: 14px 22px 0;
+  display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; flex-shrink: 0;
+}
+.qa {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 6px; padding: 10px 6px; background: var(--bg); border-radius: 12px; cursor: pointer;
+}
+.qa:active { opacity: 0.7; }
+.qa-icon {
+  width: 32px; height: 32px; border-radius: 50%; background: var(--surface);
+  display: grid; place-items: center; color: var(--ink); border: 1px solid var(--line);
+}
+.qa-label { font-size: 10px; font-weight: 500; color: var(--ink); }
+
+/* Buddy card */
+.buddy-card {
+  margin: 12px 22px 0; padding: 13px; background: var(--surface);
+  border: 1px solid var(--line); border-left: 3px solid var(--red);
+  border-radius: 12px; display: flex; gap: 12px; align-items: center; cursor: pointer;
+}
+.buddy-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--pos); flex-shrink: 0; position: relative;
+}
+.buddy-dot::after {
+  content: ''; position: absolute; inset: -3px; border-radius: 50%;
+  border: 1.5px solid var(--pos); animation: pulse 2s ease-out infinite; opacity: 0.6;
+}
+@keyframes pulse { 0%{transform:scale(0.8);opacity:.6} 100%{transform:scale(2);opacity:0} }
+.buddy-text { flex: 1; }
+.buddy-text b { display: block; font-size: 13px; font-weight: 600; color: var(--ink); }
+.buddy-text span { font-size: 11px; color: var(--text-2); margin-top: 2px; display: block; }
+
+/* Activity */
+.activity { margin: 18px 22px 0; }
+.activity-head {
+  display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px;
+}
+.activity-head h3 { font-size: 13px; font-weight: 600; color: var(--ink); }
+.activity-head a { font-size: 12px; color: var(--text-2); font-weight: 500; text-decoration: none; cursor: pointer; }
+.tx {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 0; border-top: 1px solid var(--line); cursor: pointer;
+}
+.tx:last-child { border-bottom: 1px solid var(--line); }
+.tx-icon {
+  width: 36px; height: 36px; border-radius: 50%; background: var(--bg);
+  display: grid; place-items: center; flex-shrink: 0;
+  font-size: 13px; font-weight: 600; color: var(--ink);
+}
+.tx-info { flex: 1; min-width: 0; }
+.tx-name { font-size: 14px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tx-cat { font-size: 11px; color: var(--text-2); margin-top: 2px; }
+.tx-amt { font-size: 14px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.tx-amt.pos { color: var(--pos); }
+
+/* Bottom nav (mobile) */
+.bottom-nav {
+  margin-top: auto; padding: 10px 16px 24px;
+  display: flex; justify-content: space-around; align-items: center;
+  background: var(--surface); border-top: 1px solid var(--line); flex-shrink: 0;
+}
+.nav-item {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 3px; color: var(--text-3); font-size: 10px; font-weight: 500; cursor: pointer; padding: 6px 4px;
+}
+.nav-item.active { color: var(--ink); }
+.nav-item.active .nav-icon { color: var(--red); }
+.nav-icon { width: 22px; height: 22px; display: grid; place-items: center; }
+
+/* === SAVINGS === */
+.total-block { padding: 18px 22px 0; flex-shrink: 0; }
+.total-amount {
+  font-size: 36px; line-height: 1; letter-spacing: -0.04em;
+  font-weight: 700; color: var(--ink); display: flex; align-items: baseline; gap: 8px;
+}
+.total-of { font-size: 15px; color: var(--text-3); font-weight: 500; }
+.total-bar { height: 4px; background: var(--line); border-radius: 99px; margin-top: 12px; overflow: hidden; }
+.total-bar-fill { height: 100%; background: var(--red); border-radius: 99px; }
+.total-meta {
+  display: flex; justify-content: space-between; margin-top: 7px;
+  font-size: 11px; color: var(--text-2); font-weight: 500;
+}
+.goals-section { margin: 18px 22px 0; flex: 1; }
+.goals-label {
+  font-size: 11px; font-weight: 600; color: var(--text-2);
+  text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px;
+}
+.goal-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 13px 0; border-top: 1px solid var(--line); cursor: pointer;
+}
+.goal-row:last-child { border-bottom: 1px solid var(--line); }
+.goal-icon {
+  width: 40px; height: 40px; border-radius: 50%; background: var(--bg);
+  display: grid; place-items: center; font-size: 18px; flex-shrink: 0;
+}
+.goal-mid { flex: 1; min-width: 0; }
+.goal-name { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 5px; }
+.goal-bar { height: 3px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.goal-bar-fill { height: 100%; border-radius: 99px; }
+.goal-bar-fill.red { background: var(--red); }
+.goal-bar-fill.dark { background: var(--ink); }
+.goal-pct {
+  font-size: 11px; color: var(--text-2); margin-top: 4px;
+  display: flex; justify-content: space-between; font-weight: 500;
+}
+.goal-amt { text-align: right; flex-shrink: 0; }
+.goal-amt-num { font-size: 14px; font-weight: 700; color: var(--ink); }
+.goal-amt-of { font-size: 11px; color: var(--text-3); margin-top: 2px; font-weight: 500; }
+
+/* === BUDGET === */
+.budget-hero { padding: 14px 22px 0; flex-shrink: 0; }
+.budget-amount {
+  font-size: 44px; line-height: 1; letter-spacing: -0.04em;
+  font-weight: 700; color: var(--ink); display: flex; align-items: baseline; gap: 4px;
+}
+.budget-of { font-size: 18px; color: var(--text-3); font-weight: 500; margin-left: 4px; }
+.budget-sub { font-size: 13px; color: var(--text-2); margin-top: 6px; font-weight: 500; }
+.budget-sub b { color: var(--ink); font-weight: 600; }
+.budget-progress-bar {
+  margin: 12px 22px 0; height: 4px; background: var(--line); border-radius: 99px; overflow: hidden;
+}
+.budget-progress-fill { height: 100%; background: var(--ink); border-radius: 99px; }
+.budget-meta {
+  display: flex; justify-content: space-between; margin: 6px 22px 0;
+  font-size: 11px; color: var(--text-2); font-weight: 500;
+}
+.tabs {
+  margin: 16px 22px 0; display: flex; gap: 24px;
+  border-bottom: 1px solid var(--line); flex-shrink: 0;
+}
+.tab {
+  padding: 8px 0 11px; font-size: 13px; font-weight: 600;
+  color: var(--text-3); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.tab.active { color: var(--ink); border-bottom-color: var(--ink); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.cat-list { margin: 8px 22px 0; }
+.cat-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 13px 0; border-top: 1px solid var(--line); cursor: pointer;
+}
+.cat-row:last-child { border-bottom: 1px solid var(--line); }
+.cat-icon {
+  width: 38px; height: 38px; border-radius: 50%; background: var(--bg);
+  display: grid; place-items: center; font-size: 16px; flex-shrink: 0;
+}
+.cat-mid { flex: 1; min-width: 0; }
+.cat-row1 { display: flex; justify-content: space-between; margin-bottom: 5px; }
+.cat-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+.cat-amount { font-size: 13px; font-weight: 700; color: var(--ink); }
+.cat-amount span { color: var(--text-3); font-weight: 500; }
+.cat-bar { height: 3px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.cat-bar-fill { height: 100%; border-radius: 99px; }
+.cat-bar-fill.red { background: var(--red); }
+.cat-bar-fill.dark { background: var(--ink); }
+.cat-warn { font-size: 11px; color: var(--red); margin-top: 4px; font-weight: 600; }
+.cat-pct { font-size: 11px; color: var(--text-2); margin-top: 4px; font-weight: 500; }
+.insight-card {
+  background: var(--bg); border-radius: 12px; padding: 14px; margin-bottom: 10px;
+}
+.insight-card h4 { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+.insight-card p { font-size: 12px; color: var(--text-2); line-height: 1.5; }
+.insight-tag {
+  display: inline-block; margin-top: 8px; font-size: 10px; font-weight: 600;
+  color: var(--red); background: rgba(255,0,0,0.07); border-radius: 4px; padding: 2px 8px;
+}
+
+/* === TRANSFER === */
+.transfer-header {
+  padding: 14px 14px 0; display: flex; justify-content: space-between;
+  align-items: center; flex-shrink: 0;
+}
+.transfer-title { font-size: 16px; font-weight: 600; color: var(--ink); }
+.amount-block { padding: 28px 22px 16px; text-align: center; flex-shrink: 0; }
+.amount-label {
+  font-size: 11px; color: var(--text-2); margin-bottom: 10px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.amount-display {
+  font-size: 60px; line-height: 1; letter-spacing: -0.05em; font-weight: 700; color: var(--ink);
+  display: flex; align-items: baseline; justify-content: center; gap: 2px;
+}
+.amount-cents { font-size: 30px; color: var(--text-3); font-weight: 500; }
+.amount-cursor {
+  display: inline-block; width: 2px; height: 50px; background: var(--red);
+  margin-left: 4px; animation: blink 1s infinite; transform: translateY(8px); vertical-align: baseline;
+}
+@keyframes blink { 0%,50%{opacity:1} 51%,100%{opacity:0} }
+.field-row {
+  margin: 0 22px; border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 12px; padding: 13px 0;
+}
+.field-row:first-of-type { border-top: 1px solid var(--line); }
+.field-label { font-size: 12px; color: var(--text-2); font-weight: 500; width: 52px; flex-shrink: 0; }
+.rec-info { flex: 1; display: flex; align-items: center; gap: 10px; }
+.rec-avatar {
+  width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: white;
+  display: grid; place-items: center; font-weight: 600; font-size: 12px; flex-shrink: 0;
+}
+.rec-name { font-size: 14px; color: var(--ink); font-weight: 600; }
+.rec-iban { font-size: 11px; color: var(--text-2); margin-top: 1px; font-family: 'JetBrains Mono', monospace; }
+.field-arrow { color: var(--text-3); flex-shrink: 0; }
+.purpose-text { flex: 1; font-size: 14px; color: var(--ink); font-weight: 500; }
+.split-row { margin: 0 22px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+.split-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.split-label { font-size: 12px; color: var(--text-2); font-weight: 500; }
+.toggle {
+  width: 44px; height: 26px; background: var(--red); border-radius: 99px;
+  position: relative; cursor: pointer; transition: background 0.2s; flex-shrink: 0;
+}
+.toggle.off { background: var(--line-2); }
+.toggle::after {
+  content: ''; position: absolute; top: 3px; right: 3px;
+  width: 20px; height: 20px; background: white; border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2); transition: right 0.2s;
+}
+.toggle.off::after { right: auto; left: 3px; }
+.split-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.split-chip {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 10px 4px 4px; background: var(--bg); border-radius: 99px;
+  font-size: 12px; font-weight: 500;
+}
+.chip-av {
+  width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: white;
+  display: grid; place-items: center; font-size: 10px; font-weight: 600;
+}
+.split-amt { font-family: 'JetBrains Mono', monospace; color: var(--text-2); font-size: 11px; margin-left: 4px; }
+.numpad {
+  margin: 4px 10px; display: grid; grid-template-columns: 1fr 1fr 1fr;
+}
+.numpad-key {
+  padding: 14px; text-align: center; font-size: 22px; font-weight: 500; color: var(--ink);
+  cursor: pointer; border-radius: 8px; user-select: none; transition: background 0.1s;
+}
+.numpad-key:active { background: var(--bg); }
+.numpad-key.del { font-size: 18px; }
+.send-btn {
+  margin: 6px 22px 8px; padding: 15px; background: var(--red); color: white;
+  border-radius: 99px; text-align: center; font-weight: 600; font-size: 15px;
+  cursor: pointer; flex-shrink: 0; transition: opacity 0.15s;
+}
+.send-btn:active { opacity: 0.85; }
+
+/* === INVEST === */
+.invest-portfolio { padding: 18px 22px 0; flex-shrink: 0; }
+.invest-chart { margin: 14px 22px 0; height: 100px; flex-shrink: 0; }
+.time-ranges {
+  display: flex; gap: 2px; margin: 12px 22px 0;
+  padding: 4px; background: var(--bg); border-radius: 10px; flex-shrink: 0;
+}
+.time-range {
+  flex: 1; text-align: center; padding: 7px 0; font-size: 12px; font-weight: 500;
+  color: var(--text-2); border-radius: 7px; cursor: pointer;
+}
+.time-range.active {
+  background: var(--surface); color: var(--ink); font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.funds-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin: 20px 22px 8px; flex-shrink: 0;
+}
+.funds-title {
+  font-size: 11px; font-weight: 700; color: var(--text-2);
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.funds-all { font-size: 12px; color: var(--red); font-weight: 600; cursor: pointer; }
+.fund-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 22px; border-top: 1px solid var(--line); cursor: pointer;
+}
+.fund-row:last-child { border-bottom: 1px solid var(--line); }
+.fund-avatar {
+  width: 42px; height: 42px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 10px; font-weight: 700; flex-shrink: 0; letter-spacing: -0.02em;
+}
+.fund-info { flex: 1; min-width: 0; }
+.fund-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+.fund-meta { font-size: 10px; color: var(--text-2); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+.fund-price { text-align: right; flex-shrink: 0; }
+.fund-value { font-size: 14px; font-weight: 700; color: var(--ink); }
+.fund-change { font-size: 11px; font-weight: 600; margin-top: 2px; }
+.fund-change.pos { color: var(--pos); }
+.fund-change.neg { color: var(--neg); }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: white; padding: 12px 20px; border-radius: 99px;
+  font-size: 14px; font-weight: 500; opacity: 0; transition: opacity 0.3s;
+  pointer-events: none; white-space: nowrap; z-index: 1000;
+}
+.toast.show { opacity: 1; }
+
+/* Goal modal */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(2px);
+  display: none; place-items: center; z-index: 200;
+}
+.modal-overlay.open { display: grid; }
+.modal { background: var(--surface); border-radius: 20px; width: 90%; max-width: 360px; padding: 24px; }
+.modal h3 { font-size: 18px; font-weight: 700; color: var(--ink); margin-bottom: 20px; letter-spacing: -0.02em; }
+.modal-field { margin-bottom: 14px; }
+.modal-field label {
+  font-size: 11px; font-weight: 600; color: var(--text-2); display: block;
+  margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.06em;
+}
+.modal-field input {
+  width: 100%; padding: 12px 14px; border: 1.5px solid var(--line-2);
+  border-radius: 10px; font-size: 15px; font-family: 'Inter', sans-serif; color: var(--ink); outline: none;
+}
+.modal-field input:focus { border-color: var(--red); }
+.modal-btns { display: flex; gap: 10px; margin-top: 18px; }
+.modal-btns button {
+  flex: 1; padding: 13px; border: none; border-radius: 99px;
+  font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif;
+}
+.btn-primary { background: var(--red); color: white; }
+.btn-cancel { background: var(--bg); color: var(--ink); }
+
+/* =====================
+   DESKTOP LAYOUT (≥ 768px)
+   ===================== */
+@media (min-width: 768px) {
+  html, body { height: 100%; }
+
+  .app {
+    flex-direction: row;
+    max-width: 1280px;
+    margin: 0 auto;
+    height: 100vh;
+    box-shadow: 0 0 0 1px var(--line-2), 0 8px 40px rgba(0,0,0,0.08);
+  }
+
+  /* Sidebar */
+  .sidebar {
+    display: flex; flex-direction: column;
+    width: 220px; flex-shrink: 0;
+    border-right: 1px solid var(--line);
+    padding: 32px 0 24px;
+    background: var(--surface);
+    overflow-y: auto;
+  }
+  .sidebar-logo {
+    display: flex; align-items: center; gap: 12px;
+    padding: 0 22px; margin-bottom: 36px;
+  }
+  .brand-mark {
+    width: 36px; height: 36px; background: var(--red); color: white;
+    border-radius: 8px; display: grid; place-items: center;
+    font-weight: 700; font-size: 18px; letter-spacing: -0.04em; flex-shrink: 0;
+  }
+  .brand-name {
+    font-size: 20px; font-weight: 700; letter-spacing: -0.04em; color: var(--ink); line-height: 1;
+  }
+  .brand-name span { color: var(--red); }
+  .brand-sub { font-size: 10px; color: var(--text-3); margin-top: 3px; }
+  .sidebar-nav { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 0 12px; }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: 10px; cursor: pointer;
+    font-size: 14px; font-weight: 500; color: var(--text-2);
+    transition: background 0.15s, color 0.15s;
+  }
+  .sidebar-item:hover { background: var(--bg); color: var(--ink); }
+  .sidebar-item.active { background: var(--bg); color: var(--ink); font-weight: 600; }
+  .sidebar-item.active .si-icon { color: var(--red); }
+  .si-icon { width: 20px; height: 20px; display: grid; place-items: center; flex-shrink: 0; }
+  .sidebar-footer {
+    padding: 20px 22px 0; margin-top: auto;
+    border-top: 1px solid var(--line);
+  }
+  .sidebar-user { display: flex; align-items: center; gap: 10px; }
+  .sidebar-user-info .u-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .sidebar-user-info .u-sub { font-size: 11px; color: var(--text-2); margin-top: 1px; }
+
+  /* Content area */
+  .content-wrap { flex: 1; position: relative; overflow: hidden; }
+
+  /* Hide phone-specific elements on desktop */
+  .status-bar { display: none; }
+  .bottom-nav { display: none !important; }
+  .icon-btn-back { display: none; }
+  .transfer-header .icon-btn-back { display: none; }
+
+  /* Desktop page titles */
+  .desktop-title {
+    display: block;
+    font-size: 26px; font-weight: 700; letter-spacing: -0.03em;
+    color: var(--ink); padding: 32px 32px 0; flex-shrink: 0;
+  }
+
+  /* Adjust padding for desktop */
+  .balance-block { padding: 32px 32px 12px; }
+  .mini-chart { margin: 14px 32px 0; }
+  .quick-actions { margin: 18px 32px 0; }
+  .buddy-card { margin: 14px 32px 0; }
+  .activity { margin: 20px 32px 0; }
+
+  .screen-header { padding: 28px 32px 0; }
+  .total-block { padding: 20px 32px 0; }
+  .goals-section { margin: 20px 32px 0; }
+
+  .budget-hero { padding: 20px 32px 0; }
+  .budget-progress-bar { margin: 12px 32px 0; }
+  .budget-meta { margin: 6px 32px 0; }
+  .tabs { margin: 18px 32px 0; }
+  .cat-list { margin: 8px 32px 0; }
+  #tab-history > div { margin: 10px 32px 0; }
+  #tab-insights > div { margin: 12px 32px 0; }
+
+  .amount-block { padding: 40px 32px 20px; }
+  .field-row { margin: 0 32px; }
+  .split-row { margin: 0 32px; }
+  .numpad { margin: 6px 22px; max-width: 360px; align-self: center; width: 100%; }
+  .send-btn { margin: 8px 32px 16px; }
+  .transfer-header { padding: 28px 32px 0; }
+
+  .invest-portfolio { padding: 32px 32px 0; }
+  .invest-chart { margin: 16px 32px 0; }
+  .time-ranges { margin: 14px 32px 0; }
+  .funds-header { margin: 22px 32px 8px; }
+  .fund-row { padding: 12px 32px; }
+}
+
+/* Large desktop: limit content width for readability */
+@media (min-width: 1100px) {
+  .screen > .balance-block,
+  .screen > .mini-chart,
+  .screen > .quick-actions,
+  .screen > .buddy-card,
+  .screen > .activity,
+  .screen > .screen-header,
+  .screen > .total-block,
+  .screen > .goals-section,
+  .screen > .budget-hero,
+  .screen > .budget-progress-bar,
+  .screen > .budget-meta,
+  .screen > .tabs,
+  .screen > .tab-content,
+  .screen > .transfer-header,
+  .screen > .amount-block,
+  .screen > .field-row,
+  .screen > .split-row,
+  .screen > .numpad,
+  .screen > .send-btn,
+  .screen > .desktop-title,
+  .screen > .app-bar,
+  .screen > .invest-portfolio,
+  .screen > .invest-chart,
+  .screen > .time-ranges,
+  .screen > .funds-header,
+  .screen > .fund-row {
+    max-width: 760px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ====== SIDEBAR (desktop) ====== -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="brand-mark">S</div>
+      <div>
+        <div class="brand-name">smoney<span>.</span></div>
+        <div class="brand-sub">Stadtsparkasse Düsseldorf</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-item active" id="sn-home" onclick="navigate('home')">
+        <span class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg></span>
+        Home
+      </div>
+      <div class="sidebar-item" id="sn-savings" onclick="navigate('savings')">
+        <span class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        Sparen
+      </div>
+      <div class="sidebar-item" id="sn-invest" onclick="navigate('invest')">
+        <span class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>
+        Invest
+      </div>
+      <div class="sidebar-item" id="sn-budget" onclick="navigate('budget')">
+        <span class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18v14H3z"/><path d="M3 10h18"/></svg></span>
+        Budget
+      </div>
+      <div class="sidebar-item" id="sn-transfer" onclick="navigate('transfer')">
+        <span class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        Senden
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="avatar">L</div>
+        <div class="sidebar-user-info">
+          <div class="u-name">Lina M.</div>
+          <div class="u-sub">Hauptkonto</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ====== CONTENT AREA ====== -->
+  <div class="content-wrap">
+
+    <!-- SCREEN 1: HOME -->
+    <div class="screen active" id="screen-home">
+      <div class="status-bar">
+        <span>9:41</span>
+        <span style="display:flex;gap:5px;align-items:center;">
+          <svg width="16" height="11" viewBox="0 0 16 11"><path fill="currentColor" d="M1 7h2v3H1zM5 5h2v5H5zM9 3h2v7H9zM13 1h2v9h-2z"/></svg>
+          <svg width="22" height="11" viewBox="0 0 22 11"><rect x="0.5" y="0.5" width="18" height="10" rx="2" stroke="currentColor" fill="none"/><rect x="2" y="2" width="14" height="7" rx="1" fill="currentColor"/><rect x="19.5" y="3.5" width="1.5" height="4" fill="currentColor"/></svg>
+        </span>
+      </div>
+      <div class="app-bar">
+        <div style="display:flex;gap:10px;align-items:center;">
+          <div class="avatar">L</div>
+          <div class="greet">Moin <b>Lina</b></div>
+        </div>
+        <div class="icon-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22a2 2 0 002-2H10a2 2 0 002 2zM18 16v-5a6 6 0 00-4-5.65V5a2 2 0 00-4 0v.35A6 6 0 006 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+          <span class="dot"></span>
+        </div>
+      </div>
+      <div class="balance-block">
+        <div class="section-label">Verfügbar · Hauptkonto</div>
+        <div class="balance-amount"><span>2.847</span><span class="cents">,63 €</span></div>
+        <div class="balance-sub"><span class="pos">↑ 312,40 €</span><span>diese Woche</span></div>
+      </div>
+      <div class="mini-chart">
+        <svg width="100%" height="60" viewBox="0 0 336 60" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FF0000" stop-opacity="0.12"/>
+              <stop offset="100%" stop-color="#FF0000" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M0,45 L30,42 L60,38 L90,40 L120,32 L150,35 L180,28 L210,30 L240,22 L270,24 L300,18 L336,12 L336,60 L0,60 Z" fill="url(#cg)"/>
+          <path d="M0,45 L30,42 L60,38 L90,40 L120,32 L150,35 L180,28 L210,30 L240,22 L270,24 L300,18 L336,12" fill="none" stroke="#FF0000" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="336" cy="12" r="3" fill="#FF0000"/>
+        </svg>
+        <div class="chart-labels">
+          <span class="active" onclick="setRange(this)">1W</span>
+          <span onclick="setRange(this)">1M</span>
+          <span onclick="setRange(this)">3M</span>
+          <span onclick="setRange(this)">6M</span>
+          <span onclick="setRange(this)">1J</span>
+          <span onclick="setRange(this)">MAX</span>
+        </div>
+      </div>
+      <div class="quick-actions">
+        <div class="qa" onclick="navigate('transfer')">
+          <div class="qa-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+          <div class="qa-label">Senden</div>
+        </div>
+        <div class="qa" onclick="showToast('Anfordern kommt bald!')">
+          <div class="qa-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></div>
+          <div class="qa-label">Anfordern</div>
+        </div>
+        <div class="qa" onclick="navigate('savings')">
+          <div class="qa-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <div class="qa-label">Sparziel</div>
+        </div>
+        <div class="qa" onclick="showToast('Weitere Funktionen folgen!')">
+          <div class="qa-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg></div>
+          <div class="qa-label">Mehr</div>
+        </div>
+      </div>
+      <div class="buddy-card" onclick="showToast('Termin bei Mara wird vorbereitet…')">
+        <div class="buddy-dot"></div>
+        <div class="buddy-text">
+          <b>Mara · live im Hub</b>
+          <span>Berliner Allee · Termin in 2 Min frei</span>
+        </div>
+        <div style="color:var(--text-3)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+      </div>
+      <div class="activity">
+        <div class="activity-head">
+          <h3>Heute</h3>
+          <a onclick="showToast('Alle Transaktionen werden geladen…')">Alle anzeigen</a>
+        </div>
+        <div class="tx">
+          <div class="tx-icon">BH</div>
+          <div class="tx-info"><div class="tx-name">Bäcker Hinkel · Kö</div><div class="tx-cat">Essen &amp; Trinken</div></div>
+          <div class="tx-amt">−4,80 €</div>
+        </div>
+        <div class="tx">
+          <div class="tx-icon">RB</div>
+          <div class="tx-info"><div class="tx-name">Rheinbahn Monatsticket</div><div class="tx-cat">Mobilität</div></div>
+          <div class="tx-amt">−39,90 €</div>
+        </div>
+        <div class="tx">
+          <div class="tx-icon">TS</div>
+          <div class="tx-info"><div class="tx-name">Tim Schäfer</div><div class="tx-cat">Pizza Freitag</div></div>
+          <div class="tx-amt pos">+12,50 €</div>
+        </div>
+      </div>
+      <div style="height:12px;flex-shrink:0;"></div>
+      <div class="bottom-nav">
+        <div class="nav-item active" onclick="navigate('home')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg></div>Home</div>
+        <div class="nav-item" onclick="navigate('savings')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>Sparen</div>
+        <div class="nav-item" onclick="navigate('invest')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>Invest</div>
+        <div class="nav-item" onclick="navigate('budget')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5h18v14H3z"/><path d="M3 10h18"/></svg></div>Budget</div>
+        <div class="nav-item" onclick="navigate('transfer')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>Senden</div>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: SPARZIELE -->
+    <div class="screen" id="screen-savings">
+      <div class="status-bar">
+        <span>9:42</span>
+        <span style="display:flex;gap:5px;align-items:center;">
+          <svg width="16" height="11" viewBox="0 0 16 11"><path fill="currentColor" d="M1 7h2v3H1zM5 5h2v5H5zM9 3h2v7H9zM13 1h2v9h-2z"/></svg>
+          <svg width="22" height="11" viewBox="0 0 22 11"><rect x="0.5" y="0.5" width="18" height="10" rx="2" stroke="currentColor" fill="none"/><rect x="2" y="2" width="14" height="7" rx="1" fill="currentColor"/><rect x="19.5" y="3.5" width="1.5" height="4" fill="currentColor"/></svg>
+        </span>
+      </div>
+      <div class="screen-header">
+        <div class="icon-btn-back" onclick="navigate('home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+        <div class="header-title">Sparziele</div>
+        <div class="icon-btn-add" onclick="openGoalModal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
+      </div>
+      <div class="total-block">
+        <div class="section-label">Gesamt gespart</div>
+        <div class="total-amount"><span id="totalSaved">1.240,00 €</span><span class="total-of">von 2.500 €</span></div>
+        <div class="total-bar"><div class="total-bar-fill" style="width:49%"></div></div>
+        <div class="total-meta"><span>49% erreicht</span><span id="goalCount">3 aktive Ziele</span></div>
+      </div>
+      <div class="goals-section">
+        <div class="goals-label">Aktiv</div>
+        <div id="goalsList">
+          <div class="goal-row">
+            <div class="goal-icon">🏖️</div>
+            <div class="goal-mid">
+              <div class="goal-name">Mallorca mit den Mädels</div>
+              <div class="goal-bar"><div class="goal-bar-fill red" style="width:78%"></div></div>
+              <div class="goal-pct"><span>78% · noch 8 Wochen</span><span>15. Juli</span></div>
+            </div>
+            <div class="goal-amt"><div class="goal-amt-num">620 €</div><div class="goal-amt-of">/ 800 €</div></div>
+          </div>
+          <div class="goal-row">
+            <div class="goal-icon">💻</div>
+            <div class="goal-mid">
+              <div class="goal-name">Neuer MacBook</div>
+              <div class="goal-bar"><div class="goal-bar-fill dark" style="width:38%"></div></div>
+              <div class="goal-pct"><span>38% · +25 €/Woche</span><span>Dez 2026</span></div>
+            </div>
+            <div class="goal-amt"><div class="goal-amt-num">450 €</div><div class="goal-amt-of">/ 1.200 €</div></div>
+          </div>
+          <div class="goal-row">
+            <div class="goal-icon">🎟️</div>
+            <div class="goal-mid">
+              <div class="goal-name">Festival-Saison</div>
+              <div class="goal-bar"><div class="goal-bar-fill dark" style="width:34%"></div></div>
+              <div class="goal-pct"><span>34% · +10 €/Woche</span><span>Mai 2026</span></div>
+            </div>
+            <div class="goal-amt"><div class="goal-amt-num">170 €</div><div class="goal-amt-of">/ 500 €</div></div>
+          </div>
+        </div>
+      </div>
+      <div style="height:12px;flex-shrink:0;"></div>
+      <div class="bottom-nav">
+        <div class="nav-item" onclick="navigate('home')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg></div>Home</div>
+        <div class="nav-item active" onclick="navigate('savings')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>Sparen</div>
+        <div class="nav-item" onclick="navigate('invest')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>Invest</div>
+        <div class="nav-item" onclick="navigate('budget')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5h18v14H3z"/><path d="M3 10h18"/></svg></div>Budget</div>
+        <div class="nav-item" onclick="navigate('transfer')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>Senden</div>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: BUDGET -->
+    <div class="screen" id="screen-budget">
+      <div class="status-bar">
+        <span>9:43</span>
+        <span style="display:flex;gap:5px;align-items:center;">
+          <svg width="16" height="11" viewBox="0 0 16 11"><path fill="currentColor" d="M1 7h2v3H1zM5 5h2v5H5zM9 3h2v7H9zM13 1h2v9h-2z"/></svg>
+          <svg width="22" height="11" viewBox="0 0 22 11"><rect x="0.5" y="0.5" width="18" height="10" rx="2" stroke="currentColor" fill="none"/><rect x="2" y="2" width="14" height="7" rx="1" fill="currentColor"/><rect x="19.5" y="3.5" width="1.5" height="4" fill="currentColor"/></svg>
+        </span>
+      </div>
+      <div class="screen-header">
+        <div class="icon-btn-back" onclick="navigate('home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+        <div class="header-title">Budget · Oktober</div>
+        <div class="icon-btn-add"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg></div>
+      </div>
+      <div class="budget-hero">
+        <div class="section-label">Diesen Monat ausgegeben</div>
+        <div class="budget-amount"><span>642 €</span><span class="budget-of">/ 1.000 €</span></div>
+        <div class="budget-sub"><b>358 €</b> noch frei · Tag 18 von 31</div>
+      </div>
+      <div class="budget-progress-bar"><div class="budget-progress-fill" style="width:64%"></div></div>
+      <div class="budget-meta"><span>64% verbraucht</span><span>Ø 21 €/Tag</span></div>
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('categories',this)">Kategorien</div>
+        <div class="tab" onclick="switchTab('history',this)">Verlauf</div>
+        <div class="tab" onclick="switchTab('insights',this)">Insights</div>
+      </div>
+      <div class="tab-content active" id="tab-categories">
+        <div class="cat-list">
+          <div class="cat-row">
+            <div class="cat-icon">🍜</div>
+            <div class="cat-mid">
+              <div class="cat-row1"><div class="cat-name">Essen &amp; Trinken</div><div class="cat-amount">247 € <span>/ 300 €</span></div></div>
+              <div class="cat-bar"><div class="cat-bar-fill red" style="width:82%"></div></div>
+              <div class="cat-warn">82% — pass auf, 13 Tage noch</div>
+            </div>
+          </div>
+          <div class="cat-row">
+            <div class="cat-icon">🚊</div>
+            <div class="cat-mid">
+              <div class="cat-row1"><div class="cat-name">Mobilität</div><div class="cat-amount">89 € <span>/ 150 €</span></div></div>
+              <div class="cat-bar"><div class="cat-bar-fill dark" style="width:59%"></div></div>
+              <div class="cat-pct">59% verbraucht</div>
+            </div>
+          </div>
+          <div class="cat-row">
+            <div class="cat-icon">🎬</div>
+            <div class="cat-mid">
+              <div class="cat-row1"><div class="cat-name">Freizeit &amp; Fun</div><div class="cat-amount">148 € <span>/ 250 €</span></div></div>
+              <div class="cat-bar"><div class="cat-bar-fill dark" style="width:59%"></div></div>
+              <div class="cat-pct">59% verbraucht</div>
+            </div>
+          </div>
+          <div class="cat-row">
+            <div class="cat-icon">🛍️</div>
+            <div class="cat-mid">
+              <div class="cat-row1"><div class="cat-name">Shopping</div><div class="cat-amount">158 € <span>/ 300 €</span></div></div>
+              <div class="cat-bar"><div class="cat-bar-fill dark" style="width:53%"></div></div>
+              <div class="cat-pct">53% verbraucht</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tab-content" id="tab-history">
+        <div style="margin:10px 22px 0;">
+          <div class="activity">
+            <div class="activity-head"><h3>Heute</h3></div>
+            <div class="tx"><div class="tx-icon">BH</div><div class="tx-info"><div class="tx-name">Bäcker Hinkel · Kö</div><div class="tx-cat">Essen &amp; Trinken</div></div><div class="tx-amt">−4,80 €</div></div>
+            <div class="tx"><div class="tx-icon">RB</div><div class="tx-info"><div class="tx-name">Rheinbahn Monatsticket</div><div class="tx-cat">Mobilität</div></div><div class="tx-amt">−39,90 €</div></div>
+            <div class="activity-head" style="margin-top:16px;"><h3>Gestern</h3></div>
+            <div class="tx"><div class="tx-icon">ZA</div><div class="tx-info"><div class="tx-name">Zara · Königsallee</div><div class="tx-cat">Shopping</div></div><div class="tx-amt">−89,90 €</div></div>
+            <div class="tx"><div class="tx-icon">NF</div><div class="tx-info"><div class="tx-name">Netflix</div><div class="tx-cat">Freizeit &amp; Fun</div></div><div class="tx-amt">−12,99 €</div></div>
+            <div class="tx"><div class="tx-icon">SP</div><div class="tx-info"><div class="tx-name">Spotify</div><div class="tx-cat">Freizeit &amp; Fun</div></div><div class="tx-amt">−9,99 €</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="tab-content" id="tab-insights">
+        <div style="margin:12px 22px 0;">
+          <div class="insight-card">
+            <h4>Mittwoch ist dein teuerster Tag 📊</h4>
+            <p>Du gibst mittwochs im Schnitt 34 € aus — meist Essen &amp; Trinken. Das ist 60% mehr als an anderen Wochentagen.</p>
+            <span class="insight-tag">KI-Insight</span>
+          </div>
+          <div class="insight-card">
+            <h4>Essen-Budget fast voll 🍔</h4>
+            <p>Noch 13 Tage im Monat, aber nur 53 € im Essen-Budget. Bei 4 € pro Tag schaffst du es genau.</p>
+            <span class="insight-tag">Warnung</span>
+          </div>
+          <div class="insight-card">
+            <h4>Tipp: Mobility sparen 🚊</h4>
+            <p>Das Deutschlandticket für 29 € deckt deine Rheinbahn-Fahrten vollständig — spart dir 11 € pro Monat.</p>
+            <span class="insight-tag">Tipp</span>
+          </div>
+        </div>
+      </div>
+      <div style="height:12px;flex-shrink:0;"></div>
+      <div class="bottom-nav">
+        <div class="nav-item" onclick="navigate('home')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg></div>Home</div>
+        <div class="nav-item" onclick="navigate('savings')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>Sparen</div>
+        <div class="nav-item" onclick="navigate('invest')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>Invest</div>
+        <div class="nav-item active" onclick="navigate('budget')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18v14H3z"/><path d="M3 10h18"/></svg></div>Budget</div>
+        <div class="nav-item" onclick="navigate('transfer')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>Senden</div>
+      </div>
+    </div>
+
+    <!-- SCREEN 4: GELD SENDEN -->
+    <div class="screen" id="screen-transfer">
+      <div class="status-bar">
+        <span>9:44</span>
+        <span style="display:flex;gap:5px;align-items:center;">
+          <svg width="16" height="11" viewBox="0 0 16 11"><path fill="currentColor" d="M1 7h2v3H1zM5 5h2v5H5zM9 3h2v7H9zM13 1h2v9h-2z"/></svg>
+          <svg width="22" height="11" viewBox="0 0 22 11"><rect x="0.5" y="0.5" width="18" height="10" rx="2" stroke="currentColor" fill="none"/><rect x="2" y="2" width="14" height="7" rx="1" fill="currentColor"/><rect x="19.5" y="3.5" width="1.5" height="4" fill="currentColor"/></svg>
+        </span>
+      </div>
+      <div class="transfer-header">
+        <div class="icon-btn-back" onclick="navigate('home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></div>
+        <div class="transfer-title">Geld senden</div>
+        <div class="icon-btn-add"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg></div>
+      </div>
+      <div class="amount-block">
+        <div class="amount-label">Betrag</div>
+        <div class="amount-display">
+          <span id="amountWhole">48</span><span class="amount-cents" id="amountCents">,00 €</span><span class="amount-cursor"></span>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-label">An</div>
+        <div class="rec-info">
+          <div class="rec-avatar">TS</div>
+          <div><div class="rec-name">Tim Schäfer</div><div class="rec-iban">DE89 ···· 4421</div></div>
+        </div>
+        <div class="field-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+      </div>
+      <div class="field-row">
+        <div class="field-label">Zweck</div>
+        <div class="purpose-text">Pizza Freitag 🍕</div>
+        <div class="field-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+      </div>
+      <div class="split-row">
+        <div class="split-top">
+          <div class="split-label">Splitten</div>
+          <div class="toggle" id="splitToggle" onclick="toggleSplit()"></div>
+        </div>
+        <div class="split-chips" id="splitChips">
+          <div class="split-chip"><div class="chip-av">L</div>Lina<span class="split-amt">16 €</span></div>
+          <div class="split-chip"><div class="chip-av">T</div>Tim<span class="split-amt">16 €</span></div>
+          <div class="split-chip"><div class="chip-av">M</div>Mia<span class="split-amt">16 €</span></div>
+        </div>
+      </div>
+      <div class="numpad">
+        <div class="numpad-key" onclick="numInput('1')">1</div>
+        <div class="numpad-key" onclick="numInput('2')">2</div>
+        <div class="numpad-key" onclick="numInput('3')">3</div>
+        <div class="numpad-key" onclick="numInput('4')">4</div>
+        <div class="numpad-key" onclick="numInput('5')">5</div>
+        <div class="numpad-key" onclick="numInput('6')">6</div>
+        <div class="numpad-key" onclick="numInput('7')">7</div>
+        <div class="numpad-key" onclick="numInput('8')">8</div>
+        <div class="numpad-key" onclick="numInput('9')">9</div>
+        <div class="numpad-key" onclick="numInput('.')">·</div>
+        <div class="numpad-key" onclick="numInput('0')">0</div>
+        <div class="numpad-key del" onclick="numInput('del')">⌫</div>
+      </div>
+      <div class="send-btn" id="sendBtn" onclick="sendMoney()">Jetzt senden · 48,00 €</div>
+      <div class="bottom-nav" style="border-top:none;padding-top:4px;">
+        <div class="nav-item" onclick="navigate('home')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg></div>Home</div>
+        <div class="nav-item" onclick="navigate('savings')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>Sparen</div>
+        <div class="nav-item" onclick="navigate('invest')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>Invest</div>
+        <div class="nav-item" onclick="navigate('budget')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5h18v14H3z"/><path d="M3 10h18"/></svg></div>Budget</div>
+        <div class="nav-item active" onclick="navigate('transfer')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>Senden</div>
+      </div>
+    </div>
+
+    <!-- SCREEN 5: INVESTMENTS -->
+    <div class="screen" id="screen-invest">
+      <div class="status-bar">
+        <span>9:45</span>
+        <span style="display:flex;gap:5px;align-items:center;">
+          <svg width="16" height="11" viewBox="0 0 16 11"><path fill="currentColor" d="M1 7h2v3H1zM5 5h2v5H5zM9 3h2v7H9zM13 1h2v9h-2z"/></svg>
+          <svg width="22" height="11" viewBox="0 0 22 11"><rect x="0.5" y="0.5" width="18" height="10" rx="2" stroke="currentColor" fill="none"/><rect x="2" y="2" width="14" height="7" rx="1" fill="currentColor"/><rect x="19.5" y="3.5" width="1.5" height="4" fill="currentColor"/></svg>
+        </span>
+      </div>
+      <div class="screen-header">
+        <div class="icon-btn-back" onclick="navigate('home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+        <div class="header-title">Investments</div>
+        <div class="icon-btn-add" onclick="showToast('Neues Investment hinzufügen')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
+      </div>
+
+      <div class="invest-portfolio">
+        <div class="section-label">Portfolio-Wert</div>
+        <div class="balance-amount"><span>3.247</span><span class="cents">,80 €</span></div>
+        <div class="balance-sub">
+          <span style="color:var(--pos);font-weight:600;">↑ 86,40 € (+2,7%)</span>
+          <span>heute</span>
+        </div>
+      </div>
+
+      <div class="invest-chart">
+        <svg width="100%" height="100" viewBox="0 0 336 100" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="investGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#00A862" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#00A862" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M0,82 L18,78 L36,74 L50,76 L65,70 L80,65 L95,68 L110,62 L125,57 L140,60 L155,54 L170,50 L185,53 L200,46 L215,42 L230,45 L245,38 L260,33 L275,28 L295,22 L316,16 L336,12 L336,100 L0,100 Z" fill="url(#investGrad)"/>
+          <path d="M0,82 L18,78 L36,74 L50,76 L65,70 L80,65 L95,68 L110,62 L125,57 L140,60 L155,54 L170,50 L185,53 L200,46 L215,42 L230,45 L245,38 L260,33 L275,28 L295,22 L316,16 L336,12" fill="none" stroke="#00A862" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="336" cy="12" r="3.5" fill="#00A862"/>
+        </svg>
+      </div>
+
+      <div class="time-ranges">
+        <div class="time-range" onclick="setInvestRange(this)">1T</div>
+        <div class="time-range" onclick="setInvestRange(this)">1W</div>
+        <div class="time-range active" onclick="setInvestRange(this)">1M</div>
+        <div class="time-range" onclick="setInvestRange(this)">3M</div>
+        <div class="time-range" onclick="setInvestRange(this)">1J</div>
+        <div class="time-range" onclick="setInvestRange(this)">MAX</div>
+      </div>
+
+      <div class="funds-header">
+        <span class="funds-title">Beliebte Sparkassen-Produkte</span>
+        <span class="funds-all" onclick="showToast('Alle Produkte werden geladen…')">alle</span>
+      </div>
+
+      <div class="fund-row">
+        <div class="fund-avatar" style="background:#FFE8E8;color:#C02020;">SPK</div>
+        <div class="fund-info">
+          <div class="fund-name">SparkassenInvest Premium</div>
+          <div class="fund-meta">Mischfonds · ISIN DE0009781757</div>
+        </div>
+        <div class="fund-price">
+          <div class="fund-value">142,30 €</div>
+          <div class="fund-change pos">+1,82%</div>
+        </div>
+      </div>
+      <div class="fund-row">
+        <div class="fund-avatar" style="background:#E6EEFF;color:#2244BB;">DWS</div>
+        <div class="fund-info">
+          <div class="fund-name">Deka-Globale Aktien LowRisk</div>
+          <div class="fund-meta">Aktienfonds · LU1530895388</div>
+        </div>
+        <div class="fund-price">
+          <div class="fund-value">98,75 €</div>
+          <div class="fund-change pos">+0,94%</div>
+        </div>
+      </div>
+      <div class="fund-row">
+        <div class="fund-avatar" style="background:#E6F9EE;color:#1A7A40;">ETF</div>
+        <div class="fund-info">
+          <div class="fund-name">MSCI World ETF</div>
+          <div class="fund-meta">ETF · IE00B4L5Y983</div>
+        </div>
+        <div class="fund-price">
+          <div class="fund-value">86,12 €</div>
+          <div class="fund-change pos">+2,15%</div>
+        </div>
+      </div>
+      <div class="fund-row">
+        <div class="fund-avatar" style="background:#FFF6DC;color:#8A6200;">AU</div>
+        <div class="fund-info">
+          <div class="fund-name">Sparkassen-Gold-Fonds</div>
+          <div class="fund-meta">Rohstoffe · DE000A0NA0J0</div>
+        </div>
+        <div class="fund-price">
+          <div class="fund-value">54,90 €</div>
+          <div class="fund-change neg">−0,32%</div>
+        </div>
+      </div>
+
+      <div style="height:12px;flex-shrink:0;"></div>
+      <div class="bottom-nav">
+        <div class="nav-item" onclick="navigate('home')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg></div>Home</div>
+        <div class="nav-item" onclick="navigate('savings')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>Sparen</div>
+        <div class="nav-item active" onclick="navigate('invest')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>Invest</div>
+        <div class="nav-item" onclick="navigate('budget')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5h18v14H3z"/><path d="M3 10h18"/></svg></div>Budget</div>
+        <div class="nav-item" onclick="navigate('transfer')"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>Senden</div>
+      </div>
+    </div>
+
+  </div><!-- .content-wrap -->
+</div><!-- .app -->
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Add Goal Modal -->
+<div class="modal-overlay" id="goalModal">
+  <div class="modal">
+    <h3>Neues Sparziel</h3>
+    <div class="modal-field">
+      <label>Name</label>
+      <input type="text" id="goalName" placeholder="z.B. Urlaub 2026">
+    </div>
+    <div class="modal-field">
+      <label>Zielbetrag (€)</label>
+      <input type="number" id="goalAmount" placeholder="500">
+    </div>
+    <div class="modal-field">
+      <label>Emoji</label>
+      <input type="text" id="goalEmoji" placeholder="🎯" maxlength="2">
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeGoalModal()">Abbrechen</button>
+      <button class="btn-primary" onclick="addGoal()">Hinzufügen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const screens = { home:'screen-home', savings:'screen-savings', invest:'screen-invest', budget:'screen-budget', transfer:'screen-transfer' };
+
+function navigate(target) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screens[target]).classList.add('active');
+  document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+  const si = document.getElementById('sn-' + target);
+  if (si) si.classList.add('active');
+}
+
+function switchTab(id, el) {
+  document.querySelectorAll('#screen-budget .tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+}
+
+function setRange(el) {
+  document.querySelectorAll('.chart-labels span').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function setInvestRange(el) {
+  document.querySelectorAll('.time-range').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+}
+
+let splitOn = true;
+function toggleSplit() {
+  splitOn = !splitOn;
+  document.getElementById('splitToggle').classList.toggle('off', !splitOn);
+  document.getElementById('splitChips').style.display = splitOn ? 'flex' : 'none';
+}
+
+let amountCents = 4800;
+function numInput(key) {
+  let s = String(amountCents);
+  if (key === 'del') {
+    s = s.slice(0, -1) || '0';
+  } else if (key === '.') {
+    return;
+  } else {
+    if (s === '0') s = '';
+    if (s.length < 7) s += key;
+  }
+  amountCents = parseInt(s) || 0;
+  updateAmount();
+}
+function updateAmount() {
+  const euros = Math.floor(amountCents / 100);
+  const cents = String(amountCents % 100).padStart(2, '0');
+  document.getElementById('amountWhole').textContent = euros.toLocaleString('de-DE');
+  document.getElementById('amountCents').textContent = ',' + cents + ' €';
+  const display = (amountCents / 100).toFixed(2).replace('.', ',') + ' €';
+  document.getElementById('sendBtn').textContent = 'Jetzt senden · ' + display;
+  if (splitOn) {
+    const per = Math.round(amountCents / 3 / 100);
+    document.querySelectorAll('.split-amt').forEach(el => el.textContent = per + ' €');
+  }
+}
+
+function sendMoney() {
+  if (amountCents === 0) { showToast('Bitte Betrag eingeben'); return; }
+  const display = (amountCents / 100).toFixed(2).replace('.', ',') + ' €';
+  showToast('✓ ' + display + ' an Tim gesendet!');
+  setTimeout(() => navigate('home'), 1600);
+}
+
+let toastTimer;
+function showToast(msg) {
+  clearTimeout(toastTimer);
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function openGoalModal() {
+  document.getElementById('goalModal').classList.add('open');
+  setTimeout(() => document.getElementById('goalName').focus(), 100);
+}
+function closeGoalModal() {
+  document.getElementById('goalModal').classList.remove('open');
+}
+function addGoal() {
+  const name = document.getElementById('goalName').value.trim();
+  const amount = parseInt(document.getElementById('goalAmount').value) || 0;
+  const emoji = document.getElementById('goalEmoji').value.trim() || '🎯';
+  if (!name || amount <= 0) { showToast('Bitte Name und Betrag eingeben'); return; }
+  const row = document.createElement('div');
+  row.className = 'goal-row';
+  row.innerHTML = `
+    <div class="goal-icon">${emoji}</div>
+    <div class="goal-mid">
+      <div class="goal-name">${name}</div>
+      <div class="goal-bar"><div class="goal-bar-fill dark" style="width:0%"></div></div>
+      <div class="goal-pct"><span>0% · neu angelegt</span><span></span></div>
+    </div>
+    <div class="goal-amt">
+      <div class="goal-amt-num">0 €</div>
+      <div class="goal-amt-of">/ ${amount} €</div>
+    </div>`;
+  document.getElementById('goalsList').appendChild(row);
+  closeGoalModal();
+  ['goalName','goalAmount','goalEmoji'].forEach(id => document.getElementById(id).value = '');
+  showToast('„' + name + '" angelegt!');
+}
+document.getElementById('goalModal').addEventListener('click', function(e) {
+  if (e.target === this) closeGoalModal();
+});
+</script>
+</body>
+</html>
