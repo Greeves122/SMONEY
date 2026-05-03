@@ -444,133 +444,173 @@ html, body { height: 100%; font-family: 'Inter', -apple-system, sans-serif; back
 
   .app {
     flex-direction: row;
-    max-width: 1280px;
-    margin: 0 auto;
-    height: 100vh;
-    box-shadow: 0 0 0 1px var(--line-2), 0 8px 40px rgba(0,0,0,0.08);
+    width: 100%; height: 100vh;
   }
 
   /* Sidebar */
   .sidebar {
     display: flex; flex-direction: column;
-    width: 220px; flex-shrink: 0;
+    width: 240px; flex-shrink: 0;
     border-right: 1px solid var(--line);
-    padding: 32px 0 24px;
+    padding: 36px 0 28px;
     background: var(--surface);
     overflow-y: auto;
   }
   .sidebar-logo {
-    display: flex; align-items: center; gap: 12px;
-    padding: 0 22px; margin-bottom: 36px;
+    display: flex; align-items: center; gap: 14px;
+    padding: 0 24px; margin-bottom: 40px;
   }
   .brand-mark {
-    width: 36px; height: 36px; background: var(--red); color: white;
-    border-radius: 8px; display: grid; place-items: center;
-    font-weight: 700; font-size: 18px; letter-spacing: -0.04em; flex-shrink: 0;
+    width: 40px; height: 40px; background: var(--red); color: white;
+    border-radius: 10px; display: grid; place-items: center;
+    font-weight: 700; font-size: 20px; letter-spacing: -0.04em; flex-shrink: 0;
   }
   .brand-name {
-    font-size: 20px; font-weight: 700; letter-spacing: -0.04em; color: var(--ink); line-height: 1;
+    font-size: 22px; font-weight: 700; letter-spacing: -0.04em; color: var(--ink); line-height: 1;
   }
   .brand-name span { color: var(--red); }
-  .brand-sub { font-size: 10px; color: var(--text-3); margin-top: 3px; }
-  .sidebar-nav { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 0 12px; }
+  .brand-sub { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+  .sidebar-nav { flex: 1; display: flex; flex-direction: column; gap: 3px; padding: 0 14px; }
   .sidebar-item {
-    display: flex; align-items: center; gap: 12px;
-    padding: 10px 12px; border-radius: 10px; cursor: pointer;
-    font-size: 14px; font-weight: 500; color: var(--text-2);
+    display: flex; align-items: center; gap: 13px;
+    padding: 12px 14px; border-radius: 11px; cursor: pointer;
+    font-size: 15px; font-weight: 500; color: var(--text-2);
     transition: background 0.15s, color 0.15s;
   }
   .sidebar-item:hover { background: var(--bg); color: var(--ink); }
   .sidebar-item.active { background: var(--bg); color: var(--ink); font-weight: 600; }
   .sidebar-item.active .si-icon { color: var(--red); }
-  .si-icon { width: 20px; height: 20px; display: grid; place-items: center; flex-shrink: 0; }
+  .si-icon { width: 22px; height: 22px; display: grid; place-items: center; flex-shrink: 0; }
   .sidebar-footer {
-    padding: 20px 22px 0; margin-top: auto;
+    padding: 24px 24px 0; margin-top: auto;
     border-top: 1px solid var(--line);
   }
-  .sidebar-user { display: flex; align-items: center; gap: 10px; }
-  .sidebar-user-info .u-name { font-size: 13px; font-weight: 600; color: var(--ink); }
-  .sidebar-user-info .u-sub { font-size: 11px; color: var(--text-2); margin-top: 1px; }
+  .sidebar-user { display: flex; align-items: center; gap: 12px; }
+  .sidebar-user-info .u-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .sidebar-user-info .u-sub { font-size: 12px; color: var(--text-2); margin-top: 2px; }
 
   /* Content area */
   .content-wrap { flex: 1; position: relative; overflow: hidden; }
 
-  /* Hide phone-specific elements on desktop */
+  /* Hide phone-specific elements */
   .status-bar { display: none; }
   .bottom-nav { display: none !important; }
   .icon-btn-back { display: none; }
   .transfer-header .icon-btn-back { display: none; }
 
-  /* Desktop page titles */
-  .desktop-title {
-    display: block;
-    font-size: 26px; font-weight: 700; letter-spacing: -0.03em;
-    color: var(--ink); padding: 32px 32px 0; flex-shrink: 0;
-  }
+  /* Scale up typography for desktop */
+  .section-label { font-size: 13px; }
+  .greet { font-size: 15px; }
+  .greet b { font-size: 16px; }
+  .avatar { width: 42px; height: 42px; font-size: 15px; }
 
-  /* Adjust padding for desktop */
-  .balance-block { padding: 32px 32px 12px; }
-  .mini-chart { margin: 14px 32px 0; }
-  .quick-actions { margin: 18px 32px 0; }
-  .buddy-card { margin: 14px 32px 0; }
-  .activity { margin: 20px 32px 0; }
+  .balance-amount { font-size: 56px; }
+  .balance-amount .cents { font-size: 30px; }
+  .balance-sub { font-size: 15px; margin-top: 10px; }
 
-  .screen-header { padding: 28px 32px 0; }
-  .total-block { padding: 20px 32px 0; }
-  .goals-section { margin: 20px 32px 0; }
+  .tx-name { font-size: 15px; }
+  .tx-cat { font-size: 12px; }
+  .tx-amt { font-size: 15px; }
+  .tx-icon { width: 42px; height: 42px; font-size: 14px; }
+  .tx { padding: 14px 0; }
+  .activity-head h3 { font-size: 15px; }
+  .activity-head a { font-size: 13px; }
 
-  .budget-hero { padding: 20px 32px 0; }
-  .budget-progress-bar { margin: 12px 32px 0; }
-  .budget-meta { margin: 6px 32px 0; }
-  .tabs { margin: 18px 32px 0; }
-  .cat-list { margin: 8px 32px 0; }
-  #tab-history > div { margin: 10px 32px 0; }
-  #tab-insights > div { margin: 12px 32px 0; }
+  .qa-label { font-size: 12px; }
+  .qa-icon { width: 38px; height: 38px; }
+  .qa { padding: 14px 8px; gap: 8px; border-radius: 14px; }
 
-  .amount-block { padding: 40px 32px 20px; }
-  .field-row { margin: 0 32px; }
-  .split-row { margin: 0 32px; }
-  .numpad { margin: 6px 22px; max-width: 360px; align-self: center; width: 100%; }
-  .send-btn { margin: 8px 32px 16px; }
-  .transfer-header { padding: 28px 32px 0; }
+  .buddy-text b { font-size: 15px; }
+  .buddy-text span { font-size: 13px; }
 
-  .invest-portfolio { padding: 32px 32px 0; }
-  .invest-chart { margin: 16px 32px 0; }
-  .time-ranges { margin: 14px 32px 0; }
-  .funds-header { margin: 22px 32px 8px; }
-  .fund-row { padding: 12px 32px; }
-}
+  .total-amount { font-size: 48px; }
+  .total-of { font-size: 18px; }
+  .total-meta { font-size: 13px; margin-top: 10px; }
+  .total-bar { height: 5px; margin-top: 16px; }
 
-/* Large desktop: limit content width for readability */
-@media (min-width: 1100px) {
-  .screen > .balance-block,
-  .screen > .mini-chart,
-  .screen > .quick-actions,
-  .screen > .buddy-card,
-  .screen > .activity,
-  .screen > .screen-header,
-  .screen > .total-block,
-  .screen > .goals-section,
-  .screen > .budget-hero,
-  .screen > .budget-progress-bar,
-  .screen > .budget-meta,
-  .screen > .tabs,
-  .screen > .tab-content,
-  .screen > .transfer-header,
-  .screen > .amount-block,
-  .screen > .field-row,
-  .screen > .split-row,
-  .screen > .numpad,
-  .screen > .send-btn,
-  .screen > .desktop-title,
-  .screen > .app-bar,
-  .screen > .invest-portfolio,
-  .screen > .invest-chart,
-  .screen > .time-ranges,
-  .screen > .funds-header,
-  .screen > .fund-row {
-    max-width: 760px;
-  }
+  .goal-name { font-size: 15px; }
+  .goal-bar { height: 4px; }
+  .goal-pct { font-size: 12px; margin-top: 6px; }
+  .goal-amt-num { font-size: 16px; }
+  .goal-amt-of { font-size: 12px; }
+  .goal-icon { width: 46px; height: 46px; font-size: 20px; }
+  .goal-row { padding: 16px 0; gap: 18px; }
+  .goals-label { font-size: 12px; }
+
+  .budget-amount { font-size: 52px; }
+  .budget-of { font-size: 22px; }
+  .budget-sub { font-size: 15px; margin-top: 8px; }
+  .budget-progress-bar { height: 5px; }
+  .budget-meta { font-size: 13px; }
+  .tab { font-size: 14px; padding: 10px 0 13px; }
+  .cat-name { font-size: 15px; }
+  .cat-amount { font-size: 14px; }
+  .cat-bar { height: 4px; }
+  .cat-warn { font-size: 12px; margin-top: 6px; }
+  .cat-pct { font-size: 12px; margin-top: 6px; }
+  .cat-icon { width: 44px; height: 44px; font-size: 18px; }
+  .cat-row { padding: 16px 0; gap: 18px; }
+  .insight-card { padding: 18px; margin-bottom: 12px; border-radius: 14px; }
+  .insight-card h4 { font-size: 14px; }
+  .insight-card p { font-size: 13px; }
+
+  .header-title { font-size: 18px; }
+
+  .amount-display { font-size: 72px; }
+  .amount-cents { font-size: 36px; }
+  .amount-cursor { height: 62px; }
+  .amount-label { font-size: 13px; }
+  .rec-name { font-size: 16px; }
+  .rec-iban { font-size: 12px; }
+  .field-label { font-size: 13px; width: 60px; }
+  .purpose-text { font-size: 16px; }
+  .split-label { font-size: 13px; }
+  .split-chip { font-size: 13px; padding: 5px 12px 5px 5px; }
+  .chip-av { width: 26px; height: 26px; font-size: 11px; }
+  .numpad-key { font-size: 26px; padding: 18px; }
+  .send-btn { font-size: 17px; padding: 18px; border-radius: 99px; }
+
+  .fund-name { font-size: 15px; }
+  .fund-meta { font-size: 11px; margin-top: 3px; }
+  .fund-value { font-size: 16px; }
+  .fund-change { font-size: 12px; margin-top: 3px; }
+  .fund-avatar { width: 48px; height: 48px; font-size: 11px; }
+  .fund-row { gap: 16px; }
+
+  .time-range { font-size: 13px; padding: 8px 0; }
+
+  /* Padding / margin overrides for desktop */
+  .app-bar { padding: 32px 40px 0; }
+  .balance-block { padding: 28px 40px 14px; }
+  .mini-chart { margin: 16px 40px 0; height: 80px; }
+  .quick-actions { margin: 20px 40px 0; gap: 12px; }
+  .buddy-card { margin: 16px 40px 0; padding: 16px 18px; }
+  .activity { margin: 24px 40px 0; }
+
+  .screen-header { padding: 32px 40px 0; }
+  .total-block { padding: 24px 40px 0; }
+  .goals-section { margin: 22px 40px 0; }
+
+  .budget-hero { padding: 24px 40px 0; }
+  .budget-progress-bar { margin: 14px 40px 0; }
+  .budget-meta { margin: 8px 40px 0; }
+  .tabs { margin: 20px 40px 0; }
+  .cat-list { margin: 8px 40px 0; }
+  #tab-history > div { margin: 10px 40px 0; }
+  #tab-insights > div { margin: 14px 40px 0; }
+
+  .transfer-header { padding: 32px 40px 0; }
+  .amount-block { padding: 36px 40px 20px; }
+  .field-row { margin: 0 40px; }
+  .split-row { margin: 0 40px; }
+  .numpad { margin: 8px 40px; max-width: 400px; align-self: center; width: 100%; }
+  .send-btn { margin: 8px 40px 16px; }
+
+  .invest-portfolio { padding: 32px 40px 0; }
+  .invest-chart { margin: 18px 40px 0; height: 130px; }
+  .time-ranges { margin: 16px 40px 0; }
+  .funds-header { margin: 24px 40px 10px; }
+  .fund-row { padding: 14px 40px; }
 }
 </style>
 </head>
@@ -647,7 +687,7 @@ html, body { height: 100%; font-family: 'Inter', -apple-system, sans-serif; back
         <div class="balance-sub"><span class="pos">↑ 312,40 €</span><span>diese Woche</span></div>
       </div>
       <div class="mini-chart">
-        <svg width="100%" height="60" viewBox="0 0 336 60" preserveAspectRatio="none">
+        <svg width="100%" height="100%" viewBox="0 0 336 60" preserveAspectRatio="none">
           <defs>
             <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#FF0000" stop-opacity="0.12"/>
@@ -983,7 +1023,7 @@ html, body { height: 100%; font-family: 'Inter', -apple-system, sans-serif; back
       </div>
 
       <div class="invest-chart">
-        <svg width="100%" height="100" viewBox="0 0 336 100" preserveAspectRatio="none">
+        <svg width="100%" height="100%" viewBox="0 0 336 100" preserveAspectRatio="none">
           <defs>
             <linearGradient id="investGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#00A862" stop-opacity="0.18"/>
